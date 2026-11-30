@@ -1940,7 +1940,7 @@
         els.studentView.classList.add('hidden');
       }
 
-      /* =======================================================================
+/* =======================================================================
          6. 수동 학생 음성 호출 엔진 (Web Audio API '띵동' + SpeechSynthesis)
             ★ 중요: 오직 교사가 '🔊 학생 호출' 버튼을 직접 터치할 때만 실행!
          ======================================================================= */
@@ -1986,16 +1986,16 @@
             const gain = audioCtx.createGain();
 
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(note.freq, now + note.start);
+            osc.frequency.setValueAtTime(note.freq, now + start);
 
-            gain.gain.setValueAtTime(0.0001, now + note.start);
-            gain.gain.exponentialRampToValueAtTime(0.28, now + note.start + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + note.duration);
+            gain.gain.setValueAtTime(0.0001, now + start);
+            gain.gain.exponentialRampToValueAtTime(0.28, now + start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
 
             osc.connect(gain);
             gain.connect(audioCtx.destination);
-            osc.start(now + note.start);
-            osc.stop(now + note.start + note.duration + 0.03);
+            osc.start(now + start);
+            osc.stop(now + start + duration + 0.03);
           }
         } catch (_) {
           // 오디오 재생 제한 시에도 TTS는 정상 시도
@@ -2006,6 +2006,22 @@
         const m = String(banNoText || '').trim().match(/(\d+)\s*[\/\-]\s*(\d+)/);
         if (!m) return { ban: '', num: '' };
         return { ban: m[1], num: m[2] };
+      }
+
+      // 숫자 문자열("2", "1", "11" 등)에서 숫자를 추출해 한자어 수사("이", "일", "십일")로 변환
+      function toSinoKorean(value) {
+        const match = String(value ?? '').match(/\d+/);
+        if (!match) return String(value ?? '').trim();
+        const n = parseInt(match[0], 10);
+        if (Number.isNaN(n) || n <= 0) return String(value ?? '').trim();
+        const digits = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+        if (n < 10) return digits[n];
+        if (n < 100) {
+          const tens = Math.floor(n / 10);
+          const ones = n % 10;
+          return (tens === 1 ? '' : digits[tens]) + '십' + digits[ones];
+        }
+        return String(n);
       }
 
       function setVoiceButtonState(isCalling) {
@@ -2044,13 +2060,13 @@
         // 2) 띵동 차임벨 재생
         await playDingDongChime();
 
-        // 3) 호출 문장 구성: "2학년 1반 1번 김연우 학생, 앞으로 나와서 서명해 주세요."
+        // 3) 호출 문장 구성: "이학년 일반 일번, 김연우 학생, 앞으로 나와서 서명해 주세요."
         const grade = state.docMeta && state.docMeta.grade ? state.docMeta.grade : '';
         const { ban, num } = parseBanAndNumber(student.banNo);
         const classParts = [];
-        if (grade) classParts.push(grade);
-        if (ban) classParts.push(`${ban}반`);
-        if (num) classParts.push(`${num}번`);
+        if (grade) classParts.push(`${toSinoKorean(grade)}학년`);
+        if (ban) classParts.push(`${toSinoKorean(ban)}반`);
+        if (num) classParts.push(`${toSinoKorean(num)}번`);
         classParts.push(`${student.name} 학생`);
 
         const spokenText = `${classParts.join(' ')}, 앞으로 나와서 서명해 주세요.`;

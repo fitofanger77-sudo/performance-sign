@@ -41,6 +41,9 @@
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
       --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.25);
+      --score-ratio: 55;
+      --sig-ratio: 45;
+      --font-scale: 1.1;
     }
 
     * {
@@ -484,7 +487,7 @@
 
     .banner-classnum,
     .banner-name {
-      font-size: 25px;
+      font-size: calc(23px * var(--font-scale));
       font-weight: 900;
       letter-spacing: -0.02em;
       line-height: 1.15;
@@ -524,11 +527,33 @@
     .sync-chip.syncing { background: rgba(245, 158, 11, 0.28); color: #fef3c7; }
     .sync-chip.error { background: rgba(220, 38, 38, 0.45); color: #fee2e2; }
 
+    /* 4-1.5 점수·합계 영역 ↔ 서명란 커스텀 비율 분할 컨테이너 */
+    .workspace-split {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    .score-section {
+      flex: var(--score-ratio) 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
     /* 4-2. 수행평가 영역별 점수 카드 그리드 (1~6개 영역 동적 반응형) */
     .domain-grid {
-      flex-shrink: 0;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      align-content: stretch;
       gap: 9px;
     }
 
@@ -538,6 +563,7 @@
     }
 
     .domain-card {
+      height: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -564,7 +590,7 @@
       display: inline-block;
       background: var(--primary-soft);
       color: var(--primary);
-      font-size: 11px;
+      font-size: calc(11px * var(--font-scale));
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 6px;
@@ -573,7 +599,7 @@
     }
 
     .domain-name {
-      font-size: 13px;
+      font-size: calc(13.5px * var(--font-scale));
       font-weight: 700;
       color: #1e293b;
       line-height: 1.35;
@@ -582,7 +608,7 @@
     }
 
     .domain-grid.compact-4plus .domain-name {
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       line-height: 1.25;
     }
 
@@ -596,18 +622,18 @@
     }
 
     .domain-score-num {
-      font-size: 25px;
+      font-size: calc(26px * var(--font-scale));
       font-weight: 900;
       color: var(--text-main);
       line-height: 1.05;
     }
 
     .domain-grid.compact-4plus .domain-score-num {
-      font-size: 21px;
+      font-size: calc(21px * var(--font-scale));
     }
 
     .domain-score-unit {
-      font-size: 13px;
+      font-size: calc(13.5px * var(--font-scale));
       font-weight: 700;
       color: var(--text-muted);
     }
@@ -619,7 +645,7 @@
       border: 1.5px solid #fcd34d;
       padding: 3px 11px;
       border-radius: 9px;
-      font-size: 17px;
+      font-size: calc(17px * var(--font-scale));
       font-weight: 900;
       line-height: 1.2;
     }
@@ -644,21 +670,21 @@
       gap: 2px;
     }
 
-    .total-bar-title { font-size: 14px; font-weight: 800; }
-    .total-bar-sub { font-size: 11.5px; color: #94a3b8; }
+    .total-bar-title { font-size: calc(14.5px * var(--font-scale)); font-weight: 800; }
+    .total-bar-sub { font-size: calc(11.5px * var(--font-scale)); color: #94a3b8; }
 
     .total-bar-score {
-      font-size: 28px;
+      font-size: calc(29px * var(--font-scale));
       font-weight: 900;
       color: #34d399;
       line-height: 1;
       white-space: nowrap;
     }
 
-    /* 4-4. 넓은 전자서명 패드 카드 (남은 세로 공간 전체 확장) */
+    /* 4-4. 넓은 전자서명 패드 카드 (비율 변수에 따라 유연 확장) */
     .sig-card {
-      flex: 1;
-      min-height: 150px;
+      flex: var(--sig-ratio) 1 0%;
+      min-height: 135px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -709,29 +735,88 @@
     }
 
     #signatureCanvas {
+      position: relative;
+      z-index: 2;
       display: block;
       width: 100%;
       height: 100%;
+      background: transparent;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       cursor: crosshair;
     }
 
-    .canvas-placeholder {
+    /* 서명란 바탕 크기 가이드 (HTML 오버레이: 터치 통과 & PDF 저장 완전 제외) */
+    .sig-size-guide {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
       pointer-events: none;
       user-select: none;
-      color: #94a3b8;
-      font-size: 15px;
+      z-index: 1;
+      transition: opacity 0.18s ease;
+    }
+
+    .sig-size-guide.has-strokes {
+      opacity: 0.45;
+    }
+
+    .sig-guide-box {
+      width: 84%;
+      height: 78%;
+      border: 2px dashed rgba(79, 70, 229, 0.30);
+      border-radius: 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(238, 242, 255, 0.14);
+    }
+
+    .sig-guide-tag {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: rgba(79, 70, 229, 0.72);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(79, 70, 229, 0.22);
+      border-radius: 999px;
+      padding: 2px 8px;
+      line-height: 1.2;
+    }
+
+    .sig-guide-sample {
+      color: rgba(15, 23, 42, 0.11);
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .canvas-placeholder {
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      right: 0;
+      top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: none;
+      user-select: none;
+      color: #64748b;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 10px;
+      padding: 2px 10px;
       text-align: center;
+      z-index: 1;
     }
 
     .sig-card-actions {
@@ -922,6 +1007,143 @@
     }
 
     .roster-mini-btn.del:hover { background: var(--danger-soft); }
+
+    /* =========================================================================
+       5-2. 우측 플로팅 화면 설정 슬라이드-오버 패널 (실시간 미리보기 확인용)
+       ========================================================================= */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.16);
+      z-index: 52;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .settings-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 340px;
+      max-width: 92vw;
+      background: #ffffff;
+      z-index: 56;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+    }
+
+    .settings-drawer.open {
+      transform: translateX(0);
+    }
+
+    .settings-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .setting-group {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .setting-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .setting-val-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .setting-range {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .preset-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .setting-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .settings-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     /* =========================================================================
        6. 모달 공통 (미리보기·저장, GAS 설정 가이드, 커스텀 확인창)
@@ -1153,20 +1375,20 @@
       .btn-label-hide-sm { display: none; }
       .sync-chip { display: none; }
       .preview-controls { grid-template-columns: repeat(2, 1fr); }
-      .banner-classnum, .banner-name { font-size: 20px; }
+      .banner-classnum, .banner-name { font-size: calc(19px * var(--font-scale)); }
       .btn-voice-call { padding: 6px 10px; font-size: 12.5px; }
-      .domain-score-num { font-size: 21px; }
-      .total-bar-score { font-size: 24px; }
+      .domain-score-num { font-size: calc(21px * var(--font-scale)); }
+      .total-bar-score { font-size: calc(23px * var(--font-scale)); }
     }
 
     @media (max-height: 700px) {
       .stage-container { padding: 6px 10px 8px; gap: 7px; }
       .student-banner { padding: 8px 13px; }
-      .banner-classnum, .banner-name { font-size: 21px; }
+      .banner-classnum, .banner-name { font-size: calc(19.5px * var(--font-scale)); }
       .domain-card { padding: 7px 11px; }
-      .domain-score-num { font-size: 21px; }
+      .domain-score-num { font-size: calc(21px * var(--font-scale)); }
       .total-bar { padding: 7px 14px; }
-      .total-bar-score { font-size: 23px; }
+      .total-bar-score { font-size: calc(23px * var(--font-scale)); }
       .sig-card { padding: 8px 12px; }
     }
   </style>
@@ -1256,6 +1478,11 @@
       </div>
 
       <div class="top-bar-right">
+        <button type="button" id="btnOpenDisplaySettings" class="btn btn-dark btn-icon-sm" title="영역 비율·글씨 크기·서명 가이드 설정">
+          <span>⚙️</span>
+          <span class="btn-label-hide-sm">화면</span>
+        </button>
+
         <button type="button" id="btnToggleRoster" class="btn btn-dark btn-icon-sm" disabled>
           <span>👥</span>
           <span class="btn-label-hide-sm">명단</span>
@@ -1310,42 +1537,54 @@
           </div>
         </div>
 
-        <!-- 2) 수행평가 영역별 점수 카드 그리드 -->
-        <div id="domainGrid" class="domain-grid"></div>
+        <!-- 2~4) 비율 커스텀 분할 워크스페이스 (점수·합계 영역 vs 서명란) -->
+        <div class="workspace-split">
+          <div class="score-section">
+            <!-- 2) 수행평가 영역별 점수 카드 그리드 -->
+            <div id="domainGrid" class="domain-grid"></div>
 
-        <!-- 3) 수행평가 합계 다크 바 -->
-        <div class="total-bar">
-          <div class="total-bar-left">
-            <div class="total-bar-title">수행평가 합계</div>
-            <div class="total-bar-sub">본인의 영역별 점수와 합계를 확인한 뒤 아래 서명란에 정자로 서명해 주세요.</div>
-          </div>
-          <div id="stTotalScore" class="total-bar-score tabular-nums">-</div>
-        </div>
-
-        <!-- 4) 유연 확장 전자서명 패드 카드 -->
-        <div class="sig-card">
-          <div class="sig-card-head">
-            <div class="sig-card-title">
-              <span>✍️ 학생 확인 서명란</span>
-              <span class="sig-card-hint">(PDF 비고란에 진한 검정색으로 자동 삽입됩니다)</span>
-            </div>
-            <button type="button" id="btnResetCurrentSig" class="btn btn-danger-outline hidden" style="min-height:30px; padding:4px 10px; font-size:12px;">
-              기존 서명 삭제 후 재서명
-            </button>
-          </div>
-
-          <div class="canvas-wrapper" id="canvasWrapper">
-            <canvas id="signatureCanvas"></canvas>
-            <div id="canvasPlaceholder" class="canvas-placeholder">
-              <span>✒️ 이곳에 펜이나 손가락으로 크게 서명해 주세요</span>
+            <!-- 3) 수행평가 합계 다크 바 -->
+            <div class="total-bar">
+              <div class="total-bar-left">
+                <div class="total-bar-title">수행평가 합계</div>
+                <div class="total-bar-sub">본인의 영역별 점수와 합계를 확인한 뒤 아래 서명란에 정자로 서명해 주세요.</div>
+              </div>
+              <div id="stTotalScore" class="total-bar-score tabular-nums">-</div>
             </div>
           </div>
 
-          <div class="sig-card-actions">
-            <button type="button" id="btnClearCanvas" class="btn btn-light btn-lg">🗑️ 지우기</button>
-            <div class="sig-actions-right">
-              <button type="button" id="btnSaveOnly" class="btn btn-subtle btn-lg">✓ 서명 저장</button>
-              <button type="button" id="btnSaveAndNext" class="btn btn-primary btn-lg">✓ 저장 및 다음 학생</button>
+          <!-- 4) 유연 확장 전자서명 패드 카드 -->
+          <div class="sig-card">
+            <div class="sig-card-head">
+              <div class="sig-card-title">
+                <span>✍️ 학생 확인 서명란</span>
+                <span class="sig-card-hint">(PDF 비고란에 진한 검정색으로 자동 삽입됩니다)</span>
+              </div>
+              <button type="button" id="btnResetCurrentSig" class="btn btn-danger-outline hidden" style="min-height:30px; padding:4px 10px; font-size:12px;">
+                기존 서명 삭제 후 재서명
+              </button>
+            </div>
+
+            <div class="canvas-wrapper" id="canvasWrapper">
+              <!-- 서명란 바탕 크기 가이드 (HTML 오버레이: PDF에 절대 저장되지 않음) -->
+              <div id="sigSizeGuide" class="sig-size-guide" aria-hidden="true">
+                <div id="sigGuideBox" class="sig-guide-box">
+                  <span class="sig-guide-tag">권장 서명 크기</span>
+                  <span id="sigGuideSample" class="sig-guide-sample">홍길동</span>
+                </div>
+              </div>
+              <canvas id="signatureCanvas"></canvas>
+              <div id="canvasPlaceholder" class="canvas-placeholder">
+                <span>✒️ 점선 칸 크기에 맞춰 크게 정자로 서명해 주세요</span>
+              </div>
+            </div>
+
+            <div class="sig-card-actions">
+              <button type="button" id="btnClearCanvas" class="btn btn-light btn-lg">🗑️ 지우기</button>
+              <div class="sig-actions-right">
+                <button type="button" id="btnSaveOnly" class="btn btn-subtle btn-lg">✓ 서명 저장</button>
+                <button type="button" id="btnSaveAndNext" class="btn btn-primary btn-lg">✓ 저장 및 다음 학생</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1376,6 +1615,73 @@
     </div>
 
     <div id="rosterList" class="drawer-list"></div>
+  </aside>
+
+  <!-- =========================================================================
+       3-2. 우측 플로팅 화면 설정 슬라이드-오버 패널 (실시간 비율·글씨·가이드 조정)
+       ========================================================================= -->
+  <div id="displayDrawerBackdrop" class="settings-backdrop"></div>
+  <aside id="displaySettingsDrawer" class="settings-drawer" aria-label="화면 표시 설정">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">⚙️ 화면 표시 설정</div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">조절 시 왼쪽 화면에 실시간으로 반영됩니다</div>
+      </div>
+      <button type="button" id="btnCloseDisplaySettings" class="modal-close" aria-label="화면 설정 닫기">&times;</button>
+    </div>
+
+    <div class="settings-body">
+      <!-- 1) 점수·합계 영역 vs 서명란 비율 -->
+      <div class="setting-group">
+        <div class="setting-head">
+          <span class="setting-title">📐 점수·합계 영역 비율</span>
+          <span id="lblScoreRatio" class="setting-val-pill tabular-nums">점수 55% : 서명 45%</span>
+        </div>
+        <input type="range" id="sliderScoreRatio" class="setting-range" min="35" max="75" step="5" value="55" />
+        <div class="preset-grid">
+          <button type="button" class="preset-btn ratio-preset-btn" data-ratio="40">40:60</button>
+          <button type="button" class="preset-btn ratio-preset-btn" data-ratio="50">50:50</button>
+          <button type="button" class="preset-btn ratio-preset-btn" data-ratio="60">60:40</button>
+          <button type="button" class="preset-btn ratio-preset-btn" data-ratio="70">70:30</button>
+        </div>
+        <p class="setting-desc">영역별 점수·합계 카드 영역을 넓히거나 서명란을 더 크게 조절할 수 있습니다.</p>
+      </div>
+
+      <!-- 2) 글씨 크기 배율 -->
+      <div class="setting-group">
+        <div class="setting-head">
+          <span class="setting-title">🔠 글씨 크기 배율</span>
+          <span id="lblFontScale" class="setting-val-pill tabular-nums">110%</span>
+        </div>
+        <input type="range" id="sliderFontScale" class="setting-range" min="80" max="160" step="5" value="110" />
+        <div class="preset-grid-2">
+          <button type="button" class="preset-btn font-preset-btn" data-font="90">작게 (90%)</button>
+          <button type="button" class="preset-btn font-preset-btn" data-font="110">보통 (110%)</button>
+          <button type="button" class="preset-btn font-preset-btn" data-font="130">크게 (130%)</button>
+          <button type="button" class="preset-btn font-preset-btn" data-font="150">아주 크게 (150%)</button>
+        </div>
+        <p class="setting-desc">학생 이름, 영역명, 영역 점수, 수행평가 합계 글씨를 태블릿 크기에 맞게 확대합니다.</p>
+      </div>
+
+      <!-- 3) 서명란 크기 예시 가이드 -->
+      <div class="setting-group">
+        <div class="setting-head">
+          <span class="setting-title">✒️ 서명란 크기 예시 가이드</span>
+        </div>
+        <div class="preset-grid-2">
+          <button type="button" class="preset-btn guide-mode-btn active" data-guide-mode="student">학생 이름</button>
+          <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="fixed">홍길동</button>
+          <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="box">점선만</button>
+          <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="none">숨김</button>
+        </div>
+        <p class="setting-desc">학생이 글씨를 너무 작게 쓰지 않도록 바탕에 연한 크기 예시를 띄웁니다. PDF에는 저장되지 않습니다.</p>
+      </div>
+    </div>
+
+    <div class="settings-foot">
+      <button type="button" id="btnResetDisplaySettings" class="btn btn-light" style="font-size:12.5px;">↺ 기본값으로 복원</button>
+      <button type="button" id="btnCloseDisplaySettingsFoot" class="btn btn-primary" style="font-size:12.5px;">닫기</button>
+    </div>
   </aside>
 
   <!-- =========================================================================
@@ -1744,6 +2050,7 @@
           filterMode: 'all',
           searchQuery: '',
           pdfOpts: { offsetX: 0, offsetY: 0, scale: 100, boldness: 2.8 },
+          uiPrefs: { scoreRatio: 55, fontScale: 110, sigGuideMode: 'student' },
           lastSignedPdfBytes: null
         };
       }
@@ -1775,6 +2082,7 @@
         offlineControls: document.getElementById('offlineControls'),
         offlinePdfSwapInput: document.getElementById('offlinePdfSwapInput'),
         topProgressBadge: document.getElementById('topProgressBadge'),
+        btnOpenDisplaySettings: document.getElementById('btnOpenDisplaySettings'),
         btnToggleRoster: document.getElementById('btnToggleRoster'),
         btnOpenPreview: document.getElementById('btnOpenPreview'),
         btnLogoutWipe: document.getElementById('btnLogoutWipe'),
@@ -1798,6 +2106,9 @@
 
         btnResetCurrentSig: document.getElementById('btnResetCurrentSig'),
         canvasWrapper: document.getElementById('canvasWrapper'),
+        sigSizeGuide: document.getElementById('sigSizeGuide'),
+        sigGuideBox: document.getElementById('sigGuideBox'),
+        sigGuideSample: document.getElementById('sigGuideSample'),
         canvas: document.getElementById('signatureCanvas'),
         canvasPlaceholder: document.getElementById('canvasPlaceholder'),
         btnClearCanvas: document.getElementById('btnClearCanvas'),
@@ -1812,6 +2123,20 @@
         rosterSearchInput: document.getElementById('rosterSearchInput'),
         filterBtns: Array.from(document.querySelectorAll('.filter-btn')),
         rosterList: document.getElementById('rosterList'),
+
+        // 우측 화면 설정 드로어
+        displayDrawerBackdrop: document.getElementById('displayDrawerBackdrop'),
+        displaySettingsDrawer: document.getElementById('displaySettingsDrawer'),
+        btnCloseDisplaySettings: document.getElementById('btnCloseDisplaySettings'),
+        btnCloseDisplaySettingsFoot: document.getElementById('btnCloseDisplaySettingsFoot'),
+        sliderScoreRatio: document.getElementById('sliderScoreRatio'),
+        lblScoreRatio: document.getElementById('lblScoreRatio'),
+        ratioPresetBtns: Array.from(document.querySelectorAll('.ratio-preset-btn')),
+        sliderFontScale: document.getElementById('sliderFontScale'),
+        lblFontScale: document.getElementById('lblFontScale'),
+        fontPresetBtns: Array.from(document.querySelectorAll('.font-preset-btn')),
+        guideModeBtns: Array.from(document.querySelectorAll('.guide-mode-btn')),
+        btnResetDisplaySettings: document.getElementById('btnResetDisplaySettings'),
 
         // 미리보기 모달
         previewModal: document.getElementById('previewModal'),
@@ -1940,7 +2265,7 @@
         els.studentView.classList.add('hidden');
       }
 
-/* =======================================================================
+      /* =======================================================================
          6. 수동 학생 음성 호출 엔진 (Web Audio API '띵동' + SpeechSynthesis)
             ★ 중요: 오직 교사가 '🔊 학생 호출' 버튼을 직접 터치할 때만 실행!
          ======================================================================= */
@@ -1986,16 +2311,16 @@
             const gain = audioCtx.createGain();
 
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(note.freq, now + start);
+            osc.frequency.setValueAtTime(note.freq, now + note.start);
 
-            gain.gain.setValueAtTime(0.0001, now + start);
-            gain.gain.exponentialRampToValueAtTime(0.28, now + start + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
+            gain.gain.setValueAtTime(0.0001, now + note.start);
+            gain.gain.exponentialRampToValueAtTime(0.28, now + note.start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + note.duration);
 
             osc.connect(gain);
             gain.connect(audioCtx.destination);
-            osc.start(now + start);
-            osc.stop(now + start + duration + 0.03);
+            osc.start(now + note.start);
+            osc.stop(now + note.start + note.duration + 0.03);
           }
         } catch (_) {
           // 오디오 재생 제한 시에도 TTS는 정상 시도
@@ -2673,6 +2998,7 @@
 
         isDrawing = true;
         els.canvasPlaceholder.classList.add('hidden');
+        els.sigSizeGuide.classList.add('has-strokes');
 
         const pt = getNormPoint(e, rect);
         currentStroke = { points: [{ x: pt.x, y: pt.y }] };
@@ -2765,6 +3091,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, rect.width || els.canvas.width, rect.height || els.canvas.height);
         els.canvasPlaceholder.classList.remove('hidden');
+        els.sigSizeGuide.classList.remove('has-strokes');
       }
 
       function loadSignatureOntoCanvas(sigObj) {
@@ -2775,25 +3102,105 @@
         if (normalized.length > 0) {
           strokes = normalized;
           els.canvasPlaceholder.classList.add('hidden');
+          els.sigSizeGuide.classList.add('has-strokes');
           resizeCanvas();
         } else if (sigObj.dataUrl) {
           const img = new Image();
           img.onload = () => {
             loadedLegacyImg = img;
             els.canvasPlaceholder.classList.add('hidden');
+            els.sigSizeGuide.classList.add('has-strokes');
             resizeCanvas();
           };
           img.src = sigObj.dataUrl;
         }
       }
 
+      /** 점선 가이드 박스 크기에 맞춰 예시 이름 폰트 크기를 자동 최적화 */
+      function updateSigGuideFontSize() {
+        if (!els.sigGuideBox || !els.sigGuideSample) return;
+        const rect = els.sigGuideBox.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const sampleText = (els.sigGuideSample.textContent || '').trim();
+        const charCount = Math.max(sampleText.length, 1);
+        const byHeight = Math.floor(rect.height * 0.62);
+        const byWidth = Math.floor((rect.width * 0.86) / Math.max(charCount * 1.22, 3));
+        const fontSize = Math.max(24, Math.min(byHeight, byWidth));
+        els.sigGuideSample.style.fontSize = `${fontSize}px`;
+      }
+
+      /** 선택된 가이드 모드('student' | 'fixed' | 'box' | 'none')에 따라 서명 바탕 가이드 갱신 */
+      function updateSigGuideOverlay() {
+        const mode = state.uiPrefs.sigGuideMode;
+        if (mode === 'none') {
+          els.sigSizeGuide.classList.add('hidden');
+          return;
+        }
+        els.sigSizeGuide.classList.remove('hidden');
+
+        if (mode === 'box') {
+          els.sigGuideSample.classList.add('hidden');
+          return;
+        }
+
+        els.sigGuideSample.classList.remove('hidden');
+        const currentStudent = state.students[state.currentIndex];
+        const sampleName = mode === 'student' && currentStudent && currentStudent.name
+          ? currentStudent.name.trim()
+          : '홍길동';
+        els.sigGuideSample.textContent = sampleName;
+        updateSigGuideFontSize();
+      }
+
+      /** 순수 RAM uiPrefs 상태를 CSS 변수 및 화면 설정 UI에 실시간 반영 */
+      function applyUiPrefs() {
+        const scoreRatio = Math.max(35, Math.min(75, Number(state.uiPrefs.scoreRatio) || 55));
+        const sigRatio = 100 - scoreRatio;
+        const fontScale = Math.max(80, Math.min(160, Number(state.uiPrefs.fontScale) || 110));
+
+        state.uiPrefs.scoreRatio = scoreRatio;
+        state.uiPrefs.fontScale = fontScale;
+
+        const root = document.documentElement;
+        root.style.setProperty('--score-ratio', String(scoreRatio));
+        root.style.setProperty('--sig-ratio', String(sigRatio));
+        root.style.setProperty('--font-scale', (fontScale / 100).toFixed(2));
+
+        els.sliderScoreRatio.value = String(scoreRatio);
+        els.lblScoreRatio.textContent = `점수 ${scoreRatio}% : 서명 ${sigRatio}%`;
+        els.ratioPresetBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.ratio) === scoreRatio);
+        });
+
+        els.sliderFontScale.value = String(fontScale);
+        els.lblFontScale.textContent = `${fontScale}%`;
+        els.fontPresetBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.font) === fontScale);
+        });
+
+        els.guideModeBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.guideMode === state.uiPrefs.sigGuideMode);
+        });
+
+        updateSigGuideOverlay();
+
+        // 레이아웃 비율 변경 직후 캔버스 영점(0px 오차) 및 가이드 폰트 즉시 재계산
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          updateSigGuideFontSize();
+        });
+      }
+
       if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(() => {
           if (!isDrawing) resizeCanvas();
+          updateSigGuideFontSize();
         }).observe(els.canvasWrapper);
       } else {
         window.addEventListener('resize', () => {
           if (!isDrawing) resizeCanvas();
+          updateSigGuideFontSize();
         });
       }
 
@@ -2973,6 +3380,8 @@
         els.stTotalScore.textContent = isNumericText(totalVal) ? `${totalVal}점` : totalVal;
 
         loadSignatureOntoCanvas(saved);
+        updateSigGuideOverlay();
+        requestAnimationFrame(updateSigGuideFontSize);
         updateRosterProgressUI();
         renderRosterDrawer();
       }
@@ -3347,6 +3756,8 @@
         els.previewCanvasArea.innerHTML = '';
         els.previewModal.classList.add('hidden');
         closeRosterDrawer();
+        closeDisplaySettings();
+        applyUiPrefs();
 
         els.appShell.classList.add('hidden');
         els.lockScreen.classList.remove('hidden');
@@ -3453,6 +3864,60 @@
       els.btnToggleRoster.addEventListener('click', openRosterDrawer);
       els.btnCloseDrawer.addEventListener('click', closeRosterDrawer);
       els.drawerBackdrop.addEventListener('click', closeRosterDrawer);
+
+      // 우측 화면 표시 설정 슬라이드-오버 패널
+      function openDisplaySettings() {
+        applyUiPrefs();
+        els.displayDrawerBackdrop.classList.add('open');
+        els.displaySettingsDrawer.classList.add('open');
+      }
+
+      function closeDisplaySettings() {
+        els.displayDrawerBackdrop.classList.remove('open');
+        els.displaySettingsDrawer.classList.remove('open');
+      }
+
+      els.btnOpenDisplaySettings.addEventListener('click', openDisplaySettings);
+      els.btnCloseDisplaySettings.addEventListener('click', closeDisplaySettings);
+      els.btnCloseDisplaySettingsFoot.addEventListener('click', closeDisplaySettings);
+      els.displayDrawerBackdrop.addEventListener('click', closeDisplaySettings);
+
+      els.sliderScoreRatio.addEventListener('input', (e) => {
+        state.uiPrefs.scoreRatio = Number(e.target.value);
+        applyUiPrefs();
+      });
+
+      els.ratioPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.uiPrefs.scoreRatio = Number(btn.dataset.ratio);
+          applyUiPrefs();
+        });
+      });
+
+      els.sliderFontScale.addEventListener('input', (e) => {
+        state.uiPrefs.fontScale = Number(e.target.value);
+        applyUiPrefs();
+      });
+
+      els.fontPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.uiPrefs.fontScale = Number(btn.dataset.font);
+          applyUiPrefs();
+        });
+      });
+
+      els.guideModeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.uiPrefs.sigGuideMode = btn.dataset.guideMode;
+          applyUiPrefs();
+        });
+      });
+
+      els.btnResetDisplaySettings.addEventListener('click', () => {
+        state.uiPrefs = { scoreRatio: 55, fontScale: 110, sigGuideMode: 'student' };
+        applyUiPrefs();
+        showToast('화면 설정이 기본값(55:45 / 110% / 학생 이름)으로 복원되었습니다.', 'info');
+      });
 
       els.rosterSearchInput.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
@@ -3565,6 +4030,9 @@
         const ok = copyTextSafe(GAS_CODE_SOURCE);
         showToast(ok ? 'Code.gs 전체 코드가 클립보드에 복사되었습니다.' : '복사에 실패했습니다. 코드를 직접 선택해 복사해 주세요.', ok ? 'success' : 'error');
       });
+
+      // 초기 화면 표시 설정(CSS 변수 및 서명 가이드) 적용
+      applyUiPrefs();
     })();
   </script>
 </body>

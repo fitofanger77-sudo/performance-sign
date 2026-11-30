@@ -791,11 +791,11 @@
     }
 
     .sig-guide-sample {
-      color: rgba(15, 23, 42, 0.11);
+      color: rgba(15, 23, 42, 0.12);
       font-weight: 800;
-      letter-spacing: 0.22em;
-      text-indent: 0.22em;
-      line-height: 1;
+      letter-spacing: 0.12em;
+      text-indent: 0.12em;
+      line-height: 0.95;
       white-space: nowrap;
     }
 
@@ -3116,7 +3116,7 @@
         }
       }
 
-      /** 점선 가이드 박스 크기에 맞춰 예시 이름 폰트 크기를 자동 최적화 */
+/** 점선 가이드 박스 크기에 맞춰 예시 이름 폰트 크기를 자동 최적화 */
       function updateSigGuideFontSize() {
         if (!els.sigGuideBox || !els.sigGuideSample) return;
         const rect = els.sigGuideBox.getBoundingClientRect();
@@ -3124,9 +3124,11 @@
 
         const sampleText = (els.sigGuideSample.textContent || '').trim();
         const charCount = Math.max(sampleText.length, 1);
-        const byHeight = Math.floor(rect.height * 0.62);
-        const byWidth = Math.floor((rect.width * 0.86) / Math.max(charCount * 1.22, 3));
-        const fontSize = Math.max(24, Math.min(byHeight, byWidth));
+
+        // 세로 높이의 약 78%, 가로 폭의 약 92%까지 꽉 차도록 상향 조정
+        const byHeight = Math.floor(rect.height * 0.78);
+        const byWidth = Math.floor((rect.width * 0.92) / Math.max(charCount * 1.05, 2.5));
+        const fontSize = Math.max(32, Math.min(byHeight, byWidth, 160));
         els.sigGuideSample.style.fontSize = `${fontSize}px`;
       }
 

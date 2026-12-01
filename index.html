@@ -41,9 +41,9 @@
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
       --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.25);
-      --score-ratio: 55;
-      --sig-ratio: 45;
-      --font-scale: 1.1;
+      --score-ratio: 40;
+      --sig-ratio: 60;
+      --font-scale: 1.5;
     }
 
     * {
@@ -1743,11 +1743,11 @@
       <div class="setting-group">
         <div class="setting-head">
           <span class="setting-title">📐 점수·합계 영역 비율</span>
-          <span id="lblScoreRatio" class="setting-val-pill tabular-nums">점수 55% : 서명 45%</span>
+          <span id="lblScoreRatio" class="setting-val-pill tabular-nums">점수 40% : 서명 60%</span>
         </div>
-        <input type="range" id="sliderScoreRatio" class="setting-range" min="35" max="75" step="5" value="55" />
+        <input type="range" id="sliderScoreRatio" class="setting-range" min="35" max="75" step="5" value="40" />
         <div class="preset-grid">
-          <button type="button" class="preset-btn ratio-preset-btn" data-ratio="40">40:60</button>
+          <button type="button" class="preset-btn ratio-preset-btn active" data-ratio="40">40:60</button>
           <button type="button" class="preset-btn ratio-preset-btn" data-ratio="50">50:50</button>
           <button type="button" class="preset-btn ratio-preset-btn" data-ratio="60">60:40</button>
           <button type="button" class="preset-btn ratio-preset-btn" data-ratio="70">70:30</button>
@@ -1759,14 +1759,14 @@
       <div class="setting-group">
         <div class="setting-head">
           <span class="setting-title">🔠 글씨 크기 배율</span>
-          <span id="lblFontScale" class="setting-val-pill tabular-nums">110%</span>
+          <span id="lblFontScale" class="setting-val-pill tabular-nums">150%</span>
         </div>
-        <input type="range" id="sliderFontScale" class="setting-range" min="80" max="160" step="5" value="110" />
+        <input type="range" id="sliderFontScale" class="setting-range" min="80" max="160" step="5" value="150" />
         <div class="preset-grid-2">
           <button type="button" class="preset-btn font-preset-btn" data-font="90">작게 (90%)</button>
           <button type="button" class="preset-btn font-preset-btn" data-font="110">보통 (110%)</button>
           <button type="button" class="preset-btn font-preset-btn" data-font="130">크게 (130%)</button>
-          <button type="button" class="preset-btn font-preset-btn" data-font="150">아주 크게 (150%)</button>
+          <button type="button" class="preset-btn font-preset-btn active" data-font="150">아주 크게 (150%)</button>
         </div>
         <p class="setting-desc">학생 이름, 영역명, 영역 점수, 수행평가 합계 글씨를 태블릿 크기에 맞게 확대합니다.</p>
       </div>
@@ -1777,9 +1777,9 @@
           <span class="setting-title">✒️ 서명란 크기 예시 가이드</span>
         </div>
         <div class="preset-grid-2">
-          <button type="button" class="preset-btn guide-mode-btn active" data-guide-mode="student">학생 이름</button>
+          <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="student">학생 이름</button>
           <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="fixed">홍길동</button>
-          <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="box">점선만</button>
+          <button type="button" class="preset-btn guide-mode-btn active" data-guide-mode="box">점선만</button>
           <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="none">숨김</button>
         </div>
         <p class="setting-desc">학생이 글씨를 너무 작게 쓰지 않도록 바탕에 연한 크기 예시를 띄웁니다. PDF에는 저장되지 않습니다.</p>
@@ -2431,7 +2431,7 @@
           filterMode: 'all',
           searchQuery: '',
           pdfOpts: { offsetX: 0, offsetY: 0, scale: 100, boldness: 2.8 },
-          uiPrefs: { scoreRatio: 55, fontScale: 110, sigGuideMode: 'student' },
+          uiPrefs: { scoreRatio: 40, fontScale: 150, sigGuideMode: 'box' },
           lastSignedPdfBytes: null
         };
       }
@@ -3543,9 +3543,9 @@
 
       /** 순수 RAM uiPrefs 상태를 CSS 변수 및 화면 설정 UI에 실시간 반영 */
       function applyUiPrefs() {
-        const scoreRatio = Math.max(35, Math.min(75, Number(state.uiPrefs.scoreRatio) || 55));
+        const scoreRatio = Math.max(35, Math.min(75, Number(state.uiPrefs.scoreRatio) || 40));
         const sigRatio = 100 - scoreRatio;
-        const fontScale = Math.max(80, Math.min(160, Number(state.uiPrefs.fontScale) || 110));
+        const fontScale = Math.max(80, Math.min(160, Number(state.uiPrefs.fontScale) || 150));
 
         state.uiPrefs.scoreRatio = scoreRatio;
         state.uiPrefs.fontScale = fontScale;
@@ -4314,9 +4314,9 @@
       });
 
       els.btnResetDisplaySettings.addEventListener('click', () => {
-        state.uiPrefs = { scoreRatio: 55, fontScale: 110, sigGuideMode: 'student' };
+        state.uiPrefs = { scoreRatio: 40, fontScale: 150, sigGuideMode: 'box' };
         applyUiPrefs();
-        showToast('화면 설정이 기본값(55:45 / 110% / 학생 이름)으로 복원되었습니다.', 'info');
+        showToast('화면 설정이 기본값(40:60 / 150% / 점선만)으로 복원되었습니다.', 'info');
       });
 
       els.rosterSearchInput.addEventListener('input', (e) => {

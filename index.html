@@ -793,8 +793,8 @@
     .sig-guide-sample {
       color: rgba(15, 23, 42, 0.13);
       font-weight: 800;
-      letter-spacing: 0.14em;
-      text-indent: 0.14em;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
       line-height: 0.95;
       white-space: nowrap;
       transform-origin: center center;
@@ -1209,7 +1209,9 @@
 
     .modal-body {
       padding: 18px;
+      min-height: 0;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -1262,9 +1264,12 @@
 
     .preview-canvas-area {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       background: #cbd5e1;
-      padding: 16px;
+      padding: 16px 16px 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1272,6 +1277,7 @@
     }
 
     .preview-page-wrap {
+      flex-shrink: 0;
       background: #ffffff;
       border-radius: 6px;
       overflow: hidden;
@@ -1283,6 +1289,75 @@
       display: block;
       max-width: 100%;
       height: auto;
+    }
+
+
+    .config-section {
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .config-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .config-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .config-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-main);
+      background: #ffffff;
+      resize: vertical;
+      min-height: 92px;
+      outline: none;
+    }
+    .form-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    .orphan-recovery-bar {
+      flex-shrink: 0;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #78350f;
+      border-radius: 13px;
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .orphan-recovery-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     /* GAS 가이드 코드 블록 */
@@ -1513,7 +1588,7 @@
       </div>
 
       <div class="security-pill">
-        🛡️ <strong>무흔적 보안 적용:</strong> 이 기기의 저장소(localStorage·sessionStorage·쿠키·IndexedDB)에는 비밀번호·PDF·학생 점수·서명이 전혀 저장되지 않으며, 종료하거나 탭을 닫으면 메모리에서 즉시 삭제됩니다.
+        🛡️ <strong>무흔적 보안 · 무수정 GAS 적용:</strong> 비밀번호·PDF·학생 점수·서명은 기기 저장소에 일절 남지 않으며 탭 종료 시 즉시 삭제됩니다. <code>Code.gs</code> 수정 없이 배포한 URL과 비밀번호로 연결하세요.
       </div>
 
       <form id="loginForm" style="display:flex; flex-direction:column; gap:12px;">
@@ -1538,7 +1613,7 @@
 
       <div class="lock-secondary-actions">
         <button type="button" id="btnOpenGasGuide" class="btn btn-light" style="width:100%;">
-          <span>📖 구글 드라이브(GAS) 설정 가이드 &amp; Code.gs 복사</span>
+          <span>📖 최초 1회 설치 가이드 &amp; 무수정 Code.gs 복사</span>
         </button>
 
         <label class="btn btn-subtle" style="width:100%;">
@@ -1564,6 +1639,9 @@
           <select id="pdfSelect" class="drive-select" title="강의실/반 PDF 선택" disabled>
             <option value="">반 PDF 선택...</option>
           </select>
+          <button type="button" id="btnRenamePdf" class="btn btn-dark btn-icon-sm hidden" title="선택한 PDF 파일 이름 변경 (서명 기록 안전 유지)">
+            ✏️
+          </button>
           <button type="button" id="btnRefreshDrive" class="btn btn-dark btn-icon-sm" title="드라이브 목록 새로고침">
             🔄
           </button>
@@ -1582,8 +1660,16 @@
       </div>
 
       <div class="top-bar-right">
-        <button type="button" id="btnOpenDisplaySettings" class="btn btn-dark btn-icon-sm" title="영역 비율·글씨 크기·서명 가이드 설정">
+        <button type="button" id="btnOpenUnifiedSettings" class="btn btn-dark btn-icon-sm hidden" title="폴더·이메일 알림·비밀번호 한 곳에서 설정">
           <span>⚙️</span>
+          <span class="btn-label-hide-sm">통합 설정</span>
+        </button>
+        <button type="button" id="btnOpenGasGuideTop" class="btn btn-dark btn-icon-sm" title="설치 가이드 및 무수정 Code.gs 보기">
+          <span>📖</span>
+          <span class="btn-label-hide-sm">사용법</span>
+        </button>
+        <button type="button" id="btnOpenDisplaySettings" class="btn btn-dark btn-icon-sm" title="영역 비율·글씨 크기·서명 가이드 설정">
+          <span>🎨</span>
           <span class="btn-label-hide-sm">화면</span>
         </button>
 
@@ -1646,6 +1732,11 @@
         </div>
 
         <!-- 2~4) 비율 커스텀 분할 워크스페이스 (점수·합계 영역 vs 서명란) -->
+        <div id="orphanRecoveryBar" class="orphan-recovery-bar hidden">
+          <span>💡 이름이 변경된 이전 PDF의 서명 기록이 폴더에 남아 있습니다. 현재 PDF로 복구하시겠습니까?</span>
+          <div id="orphanRecoveryActions" class="orphan-recovery-actions"></div>
+        </div>
+
         <div class="workspace-split">
           <div class="score-section">
             <!-- 2) 수행평가 영역별 점수 카드 그리드 -->
@@ -1777,9 +1868,9 @@
           <span class="setting-title">✒️ 서명란 크기 예시 가이드</span>
         </div>
         <div class="preset-grid-2">
-          <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="student">학생 이름</button>
+          <button type="button" class="preset-btn guide-mode-btn active" data-guide-mode="student">학생 이름</button>
           <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="fixed">홍길동</button>
-          <button type="button" class="preset-btn guide-mode-btn active" data-guide-mode="box">점선만</button>
+          <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="box">점선만</button>
           <button type="button" class="preset-btn guide-mode-btn" data-guide-mode="none">숨김</button>
         </div>
         <p class="setting-desc">학생이 글씨를 너무 작게 쓰지 않도록 바탕에 연한 크기 예시를 띄웁니다. PDF에는 저장되지 않습니다.</p>
@@ -1859,30 +1950,29 @@
   </div>
 
   <!-- =========================================================================
-       5. 모달 2: 구글 드라이브(GAS) 설정 가이드 & Code.gs 원클릭 복사
+       5. 모달 2: 최초 1회 설치 가이드 & 무수정 Code.gs 원클릭 복사
        ========================================================================= -->
   <div id="gasGuideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gasGuideTitle">
     <div class="modal-box">
       <div class="modal-head">
-        <div id="gasGuideTitle" class="modal-title">📖 구글 드라이브(GAS) 설정 가이드 &amp; Code.gs</div>
+        <div id="gasGuideTitle" class="modal-title">📖 최초 1회 설치 가이드 &amp; 무수정 Code.gs</div>
         <button type="button" id="btnCloseGasGuide" class="modal-close" aria-label="닫기">&times;</button>
       </div>
       <div class="modal-body">
         <div class="guide-steps">
-          <strong style="display:block; margin-bottom:8px; font-size:14px; color:#0f172a;">최초 1회 설정 방법 (약 3분 소요)</strong>
+          <strong style="display:block; margin-bottom:8px; font-size:14px; color:#0f172a;">최초 1회 연결 방법 (코드 수정 0개 · 약 2분 소요)</strong>
           <ol>
-            <li>구글 드라이브에 최상위 폴더(예: <strong>수행평가_전자서명</strong>)를 만들고, 그 안에 학기별 하위 폴더(예: <strong>2026년 2학기 2학년</strong>)를 만든 뒤 담당 반별 나이스 일람표 PDF들을 올려둡니다.</li>
-            <li>최상위 폴더를 열었을 때 브라우저 주소창 맨 뒤 <code>folders/<strong>이부분</strong></code>이 <strong>ROOT_FOLDER_ID</strong>입니다.</li>
-            <li><a href="https://script.google.com" target="_blank" rel="noopener" style="color:#4f46e5; font-weight:700;">script.google.com</a>에서 <strong>새 프로젝트</strong>를 만들고, 기존 코드를 지운 뒤 아래 <code>Code.gs</code> 전체를 붙여넣습니다.</li>
-            <li>코드 상단의 <code>ROOT_FOLDER_ID</code>와 본인이 쓸 <code>PASSWORD</code>를 입력 후 저장(Ctrl+S)하고, 상단 함수 <code>authorizePermissions</code>를 한 번 실행해 구글 드라이브 및 서명 완료 이메일 알림 권한을 승인합니다.</li>
+            <li>아래 <strong>📋 Code.gs 원클릭 복사</strong> 버튼을 눌러 전체 코드를 복사합니다. (폴더 ID나 비밀번호를 코드 안에 적을 필요가 없습니다.)</li>
+            <li><a href="https://script.google.com" target="_blank" rel="noopener" style="color:#4f46e5; font-weight:700;">script.google.com</a>에서 <strong>새 프로젝트</strong>를 만들고 기존 코드를 모두 지운 뒤 붙여넣고 저장(<code>Ctrl+S</code>)합니다.</li>
+            <li>상단 실행 함수에서 <code>authorizePermissions</code>를 선택해 <strong>1회 실행</strong>하고 구글 드라이브·이메일 권한을 승인합니다. (이때 구글 드라이브에 <strong>수행평가_전자서명</strong> 기본 폴더가 자동 생성됩니다.)</li>
             <li>우측 상단 <strong>[배포] → [새 배포] → 유형: 웹 앱</strong> 선택 → 다음 사용자로 실행: <strong>나</strong> / 액세스 권한이 있는 사용자: <strong>모든 사용자</strong>로 설정하고 <strong>[배포]</strong>합니다.</li>
-            <li>생성된 <code>/exec</code> 웹 앱 URL을 새 탭에서 열었을 때 <code>{"ok":true,"message":"GAS 연결 정상"}</code>이 보이면 성공입니다. 이 URL을 <code>index.html</code> 상단의 <code>DEFAULT_GAS_URL</code>에 넣어 GitHub Pages에 올리면 어느 태블릿에서도 바로 접속할 수 있습니다.</li>
+            <li>생성된 <code>/exec</code> 웹 앱 URL과 초기 비밀번호(<code>1234</code>, 접속 후 <strong>⚙️ 통합 설정</strong>에서 즉시 변경 권장)를 시작 화면에 입력해 연결합니다. 이후 폴더·이메일·비밀번호는 모두 앱 안의 <strong>⚙️ 통합 설정</strong>에서 관리하며 재배포할 필요가 없습니다.</li>
           </ol>
         </div>
 
         <div class="code-box-wrap">
           <div class="code-box-bar">
-            <span>Code.gs (Google Apps Script 전체 코드)</span>
+            <span>Code.gs (수정 없이 그대로 복사·배포 · 모든 설정은 웹 앱에서 관리)</span>
             <button type="button" id="btnCopyGasCode" class="btn btn-primary" style="min-height:30px; padding:4px 12px; font-size:12px;">
               📋 Code.gs 원클릭 복사
             </button>
@@ -1891,8 +1981,120 @@
         </div>
       </div>
       <div class="modal-foot">
-        <span style="font-size:12px; color:#64748b;">점수 수정 시 드라이브의 원본 PDF만 같은 이름으로 교체하면 기존 서명이 자동 유지됩니다.</span>
+        <span style="font-size:12px; color:#64748b;">PDF 파일 이름을 바꾸거나 점수를 수정해도 기존 서명이 안전하게 유지됩니다.</span>
         <button type="button" id="btnCloseGasGuideFoot" class="btn btn-primary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       5-2. 모달: 올인원 통합 설정 (구글 서버 PropertiesService에 저장 · 재배포 불필요)
+       ========================================================================= -->
+  <div id="unifiedSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="unifiedSettingsTitle">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <div>
+          <div id="unifiedSettingsTitle" class="modal-title">⚙️ 통합 설정 (재배포 없이 즉시 반영)</div>
+          <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">여기서 저장한 설정은 구글 서버에 저장되어 교사 PC·태블릿에서 동일하게 적용됩니다.</div>
+        </div>
+        <button type="button" id="btnCloseUnifiedModal" class="modal-close" aria-label="닫기">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1) 드라이브 루트 폴더 -->
+        <div class="config-section">
+          <div class="config-section-head">
+            <span>📁 1. 구글 드라이브 폴더</span>
+            <a id="cfgRootFolderLink" href="#" target="_blank" rel="noopener" class="btn btn-light hidden" style="min-height:28px; padding:3px 10px; font-size:11.5px; text-decoration:none;">
+              🔗 드라이브 폴더 열기
+            </a>
+          </div>
+          <div id="cfgRootFolderStatus" class="config-hint">연결된 폴더 정보를 불러오는 중...</div>
+          <div class="form-field">
+            <label for="cfgRootFolderInput" class="form-label">루트 폴더 URL 또는 ID (비워두면 기본 '수행평가_전자서명' 폴더 자동 사용)</label>
+            <input type="text" id="cfgRootFolderInput" class="form-input" style="padding:8px 11px; font-size:13px;" placeholder="https://drive.google.com/drive/folders/... 또는 폴더 ID" />
+          </div>
+          <div class="config-inline">
+            <input type="text" id="cfgNewSubfolderInput" class="form-input" style="padding:8px 11px; font-size:13px;" placeholder="새 학기/학년 하위 폴더 이름 (예: 2026년 2학기 2학년)" />
+            <button type="button" id="btnCreateSubfolder" class="btn btn-light" style="min-height:36px;">➕ 폴더 생성</button>
+          </div>
+        </div>
+
+        <!-- 2) 원격 서명 완료 이메일 알림 -->
+        <div class="config-section">
+          <div class="config-section-head">
+            <span>📧 2. 장기결석 학생 원격 서명 완료 이메일 알림</span>
+            <button type="button" id="btnSendTestEmail" class="btn btn-light" style="min-height:28px; padding:3px 10px; font-size:11.5px;">✉️ 테스트 메일</button>
+          </div>
+          <label style="display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; color:#334155; cursor:pointer;">
+            <input type="checkbox" id="cfgNotifyEnabled" checked />
+            <span>학생이 모바일 원격 서명을 제출하면 이메일 알림 받기</span>
+          </label>
+          <div class="form-field">
+            <label for="cfgNotifyEmail" class="form-label">알림 받을 이메일 주소</label>
+            <input type="email" id="cfgNotifyEmail" class="form-input" style="padding:8px 11px; font-size:13px;" placeholder="이메일 직접 입력 (공란이면 메일 미발송)" />
+            <div class="config-hint">이메일 주소를 직접 입력한 경우에만 발송되며, 공란으로 두면 알림 메일이 발송되지 않습니다.</div>
+          </div>
+        </div>
+
+        <!-- 3) 교사용 접속 비밀번호 변경 (필수 보안) -->
+        <div class="config-section">
+          <div class="config-section-head">
+            <span>🔐 3. 교사용 접속 비밀번호 변경 (성적 보호 필수)</span>
+          </div>
+          <div class="form-field">
+            <label for="cfgCurrentPasswordInput" class="form-label">현재 접속 비밀번호 (비밀번호 변경 시 본인 확인용)</label>
+            <input type="password" id="cfgCurrentPasswordInput" class="form-input" style="padding:8px 11px; font-size:13px;" placeholder="비밀번호를 바꿀 때만 현재 비밀번호 입력" autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label for="cfgNewPasswordInput" class="form-label">새 접속 비밀번호 (비워두면 기존 비밀번호 유지 · 공란 설정 불가)</label>
+            <input type="password" id="cfgNewPasswordInput" class="form-input" style="padding:8px 11px; font-size:13px;" placeholder="변경할 새 비밀번호 입력 (4자 이상 권장)" autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- 4) 배포 웹 앱 주소 -->
+        <div class="config-section">
+          <div class="config-section-head">
+            <span>🌐 4. 원격 링크 기본 주소 (선택)</span>
+          </div>
+          <div class="form-field">
+            <label for="cfgPublicUrlInput" class="form-label">배포 웹 앱 주소 (비워두면 현재 접속한 https:// 주소 자동 사용)</label>
+            <input type="url" id="cfgPublicUrlInput" class="form-input" style="padding:8px 11px; font-size:13px;" placeholder="예: https://아이디.github.io/저장소명/" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <span style="font-size:12px; color:#64748b;">저장 시 즉시 반영되며 Apps Script 재배포가 필요 없습니다.</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btnCloseUnifiedModalFoot" class="btn btn-subtle">취소</button>
+          <button type="button" id="btnSaveUnifiedSettings" class="btn btn-primary btn-lg">💾 모든 설정 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       5-3. 모달: PDF 파일 이름 변경 (서명 기록 안전 유지)
+       ========================================================================= -->
+  <div id="renamePdfModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="renamePdfTitle">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <div id="renamePdfTitle" class="modal-title">✏️ PDF 파일 이름 변경</div>
+        <button type="button" id="btnCloseRenameModal" class="modal-close" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px; color:#475569; line-height:1.55;">
+          구글 드라이브의 PDF 파일 이름을 반·과목명으로 보기 쉽게 바꿉니다. 서명 기록은 파일 고유 ID로 연결되므로 이름을 바꿔도 유지됩니다.
+        </p>
+        <div class="form-field">
+          <label for="renamePdfInput" class="form-label">새 파일 이름 (.pdf 자동 포함)</label>
+          <input type="text" id="renamePdfInput" class="form-input" placeholder="예: 2학년 1반 기술가정 수행평가.pdf" />
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button type="button" id="btnCancelRenamePdf" class="btn btn-subtle">취소</button>
+        <button type="button" id="btnConfirmRenamePdf" class="btn btn-primary">✓ 이름 변경</button>
       </div>
     </div>
   </div>
@@ -1920,20 +2122,24 @@
        7. 모달 4: 장기결석 학생 개별 링크 복사 폴백 (클립보드 차단 환경 대비)
        ========================================================================= -->
   <div id="remoteLinkModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="remoteLinkModalTitle">
-    <div class="modal-box modal-sm">
+    <div class="modal-box modal-sm" style="max-width:500px;">
       <div class="modal-head">
         <div id="remoteLinkModalTitle" class="modal-title">🔗 개별 성적확인·서명 링크</div>
         <button type="button" id="btnCloseRemoteLinkModal" class="modal-close" aria-label="닫기">&times;</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:13px; color:#475569; line-height:1.55;">
-          아래 링크를 학생 또는 학부모 메시지로 보내주세요. 본인 성명을 입력해 확인한 뒤 점수 열람과 서명이 가능합니다. (발급 후 7일간 유효)
-        </p>
-        <input type="text" id="remoteLinkInput" class="form-input" readonly />
+        <div class="form-field">
+          <label for="remoteLinkInput" class="form-label">개별 서명 링크 (7일간 유효)</label>
+          <input type="text" id="remoteLinkInput" class="form-input" style="font-size:12.5px; padding:9px 11px;" readonly />
+        </div>
+        <div class="form-field">
+          <label for="remoteMsgPreview" class="form-label">문자·카카오톡 안내 문구 (필요시 수정 가능)</label>
+          <textarea id="remoteMsgPreview" class="form-textarea"></textarea>
+        </div>
       </div>
       <div class="modal-foot" style="justify-content:flex-end;">
-        <button type="button" id="btnCopyRemoteMsg" class="btn btn-light">💬 문자문구 복사</button>
-        <button type="button" id="btnCopyRemoteUrlOnly" class="btn btn-primary">🔗 링크 복사</button>
+        <button type="button" id="btnCopyRemoteUrlOnly" class="btn btn-light">🔗 링크만 복사</button>
+        <button type="button" id="btnCopyRemoteMsg" class="btn btn-primary">💬 안내문구+링크 복사</button>
       </div>
     </div>
   </div>
@@ -2036,7 +2242,8 @@
       /* =======================================================================
          ★ 교사 사전 설정 영역 (GitHub Pages 업로드 전 본인 GAS /exec URL 입력)
          ======================================================================= */
-      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwrK-YJbJw_KAogm8nPPNYQOWQ6xNbM6J4K5Kb7MPzOEMfTHXhtS5nxQ8TFeMtLOku_ZA/exec';
+      const DEFAULT_GAS_URL = ''; // 선택 사항: 개인 전용 배포 시 발급받은 GAS /exec URL을 여기에 입력
+      const PUBLIC_APP_URL = ''; // 선택 사항: GitHub Pages 등 배포된 https:// 주소 (비워두면 현재 접속 주소 자동 사용)
 
       /* =======================================================================
          1. Google Apps Script (Code.gs) 전체 코드 템플릿
@@ -2046,31 +2253,30 @@
          ======================================================================= */
       const GAS_CODE_SOURCE = [
         '/**',
-        ' * 수행평가 전자서명 · 구글 드라이브 연동 백엔드 (Google Apps Script)',
-        ' * - 공용 태블릿 실시간 서명 동기화 + 장기결석 학생 개별 원격 서명 + 이메일 완료 알림',
+        ' * 수행평가 전자서명 · 구글 드라이브 연동 올인원 백엔드 (Google Apps Script)',
+        ' * ★ 이 코드는 수정할 곳이 없습니다. 그대로 복사 → 권한 승인(1회) → 웹 앱 배포만 하세요!',
+        ' * - 기본 폴더(수행평가_전자서명) 자동 생성 / 초기 비밀번호: "1234" (접속 후 [⚙️ 통합 설정]에서 즉시 변경 가능)',
+        ' * - 서명 덮어쓰기 차단, 교실 서명 시 원격 링크 자동 만료, 한국시간(KST) 통일, 파일명 변경 보호 지원',
         ' * - 배포 설정: 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한이 있는 사용자: 모든 사용자',
         ' */',
-        'const ROOT_FOLDER_ID = "여기에_구글드라이브_루트폴더_ID_입력";',
-        'const PASSWORD = "여기에_사용할_비밀번호_입력";',
-        'const NOTIFY_EMAIL = ""; // 비워두면 스크립트 소유자 본인 Gmail로 자동 알림 발송',
+        'const DEFAULT_ROOT_FOLDER_NAME = "수행평가_전자서명";',
+        'const DEFAULT_INITIAL_PASSWORD = "1234";',
+        'const CONFIG_PROP_KEY = "PERF_ESIGN_CONFIG_V1";',
         'const SIG_FILE_NAME = "_서명데이터.json";',
         'const TOKEN_FILE_NAME = "_원격서명토큰.json";',
         'const OUTPUT_FOLDER_NAME = "_서명완료_PDF";',
         'const TOKEN_EXPIRE_DAYS = 7;',
         '',
-        '/** 최초 1회 실행: 구글 드라이브 및 서명 완료 이메일 알림 권한 일괄 승인 */',
+        '/** 최초 1회 실행: 구글 드라이브 및 이메일 알림 권한 승인 + 기본 폴더 자동 생성 */',
         'function authorizePermissions() {',
-        '  if (!ROOT_FOLDER_ID || ROOT_FOLDER_ID.indexOf("여기에_") === 0) {',
-        '    throw new Error("먼저 상단의 ROOT_FOLDER_ID를 입력하고 저장(Ctrl+S)해 주세요.");',
-        '  }',
-        '  const name = DriveApp.getFolderById(ROOT_FOLDER_ID).getName();',
+        '  const root = ensureRootFolder();',
         '  const quota = MailApp.getRemainingDailyQuota();',
-        '  Logger.log("권한 승인 완료! 루트 폴더: " + name + " / 남은 메일 발송 한도: " + quota);',
+        '  Logger.log("권한 승인 완료! 기본 폴더: " + root.getName() + " (" + root.getUrl() + ") / 남은 메일 한도: " + quota);',
         '}',
         '',
         '/** 브라우저 새 탭에서 /exec 주소를 열었을 때 정상 배포 여부를 확인 */',
         'function doGet() {',
-        '  return jsonRes({ ok: true, message: "GAS 연결 정상" });',
+        '  return jsonRes({ ok: true, message: "수행평가 전자서명 올인원 GAS 연결 정상" });',
         '}',
         '',
         '/** 웹 앱에서 보내는 POST 요청 처리 (text/plain JSON) */',
@@ -2082,46 +2288,37 @@
         '    const req = JSON.parse(e.postData.contents);',
         '    const action = req.action;',
         '',
-        '    // 1) 학생 원격 성적 확인·서명 액션 (교사 비밀번호 없이 고유 토큰으로 인증)',
-        '    if (action === "checkRemoteToken") {',
-        '      return handleCheckRemoteToken(req.token);',
-        '    }',
-        '    if (action === "verifyRemoteStudent") {',
-        '      return handleVerifyRemoteStudent(req.token, req.inputName);',
-        '    }',
-        '    if (action === "submitRemoteSignature") {',
-        '      return handleSubmitRemoteSignature(req.token, req.inputName, req.signature);',
+        '    // 1) 학생 원격 성적 확인·서명 액션 (고유 토큰 인증)',
+        '    if (action === "checkRemoteToken") return handleCheckRemoteToken(req.token);',
+        '    if (action === "verifyRemoteStudent") return handleVerifyRemoteStudent(req.token, req.inputName);',
+        '    if (action === "submitRemoteSignature") return handleSubmitRemoteSignature(req.token, req.inputName, req.signature);',
+        '',
+        '    // 2) 교사 전용 액션 (성적 보호를 위해 비밀번호 필수 검증)',
+        '    const cfg = loadStoredConfig();',
+        '    const activePw = String(cfg.password || DEFAULT_INITIAL_PASSWORD);',
+        '    if (!req.password || String(req.password) !== activePw) {',
+        '      return jsonRes({ ok: false, error: "비밀번호가 올바르지 않습니다. (최초 연결 시 초기 비밀번호는 1234입니다)" });',
         '    }',
         '',
-        '    // 2) 교사 전용 액션 (비밀번호 필수 검증)',
-        '    if (!req.password || req.password !== PASSWORD) {',
-        '      return jsonRes({ ok: false, error: "비밀번호가 올바르지 않습니다." });',
-        '    }',
-        '    if (!ROOT_FOLDER_ID || ROOT_FOLDER_ID.indexOf("여기에_") === 0) {',
-        '      return jsonRes({ ok: false, error: "Code.gs 상단의 ROOT_FOLDER_ID를 설정해 주세요." });',
-        '    }',
-        '',
-        '    if (action === "listFolders" || action === "verify_and_list_folders") {',
-        '      return handleListFolders();',
-        '    }',
-        '    if (action === "listPdfs" || action === "list_pdfs") {',
-        '      return handleListPdfs(req.folderId);',
-        '    }',
-        '    if (action === "loadPdfAndSignatures" || action === "load_pdf_and_sigs") {',
-        '      return handleLoadPdfAndSignatures(req.folderId, req.fileId);',
-        '    }',
+        '    if (action === "getConfig") return handleGetConfig();',
+        '    if (action === "saveConfig") return handleSaveConfig(req.config || {}, req.password);',
+        '    if (action === "sendTestEmail") return handleSendTestEmail(req.email);',
+        '    if (action === "createSubfolder") return handleCreateSubfolder(req.name);',
+        '    if (action === "listFolders" || action === "verify_and_list_folders") return handleListFolders();',
+        '    if (action === "listPdfs" || action === "list_pdfs") return handleListPdfs(req.folderId);',
+        '    if (action === "loadPdfAndSignatures" || action === "load_pdf_and_sigs") return handleLoadPdfAndSignatures(req.folderId, req.fileId);',
+        '    if (action === "renamePdf") return handleRenamePdf(req.folderId, req.fileId, req.newName);',
+        '    if (action === "recoverOrphanedSignatures") return handleRecoverOrphanedSignatures(req.folderId, req.fileId, req.sourceKey);',
         '    if (action === "saveSignature" || action === "save_signature") {',
-        '      return handleSaveSignature(req.folderId, req.pdfFileName || req.pdfName, req.studentKey, req.signature);',
+        '      return handleSaveSignature(req.folderId, req.fileId, req.pdfFileName || req.pdfName, req.studentKey, req.signature);',
         '    }',
         '    if (action === "deleteSignature" || action === "delete_signature") {',
-        '      return handleDeleteSignature(req.folderId, req.pdfFileName || req.pdfName, req.studentKey);',
+        '      return handleDeleteSignature(req.folderId, req.fileId, req.pdfFileName || req.pdfName, req.studentKey);',
         '    }',
         '    if (action === "uploadSignedPdf" || action === "upload_signed_pdf") {',
         '      return handleUploadSignedPdf(req.folderId, req.fileName, req.pdfBase64);',
         '    }',
-        '    if (action === "createRemoteLink") {',
-        '      return handleCreateRemoteLink(req);',
-        '    }',
+        '    if (action === "createRemoteLink") return handleCreateRemoteLink(req);',
         '',
         '    return jsonRes({ ok: false, error: "알 수 없는 요청입니다: " + action });',
         '  } catch (err) {',
@@ -2132,6 +2329,138 @@
         'function jsonRes(obj) {',
         '  return ContentService.createTextOutput(JSON.stringify(obj))',
         '    .setMimeType(ContentService.MimeType.JSON);',
+        '}',
+        '',
+        'function loadStoredConfig() {',
+        '  const defaults = {',
+        '    rootFolderId: "",',
+        '    password: DEFAULT_INITIAL_PASSWORD,',
+        '    notifyEnabled: true,',
+        '    notifyEmail: "",',
+        '    publicAppUrl: ""',
+        '  };',
+        '  try {',
+        '    const raw = PropertiesService.getScriptProperties().getProperty(CONFIG_PROP_KEY);',
+        '    if (!raw) return defaults;',
+        '    const parsed = JSON.parse(raw);',
+        '    const merged = Object.assign({}, defaults, parsed || {});',
+        '    if (!merged.password) merged.password = DEFAULT_INITIAL_PASSWORD;',
+        '    return merged;',
+        '  } catch (e) {',
+        '    return defaults;',
+        '  }',
+        '}',
+        '',
+        'function persistConfig(cfg) {',
+        '  PropertiesService.getScriptProperties().setProperty(CONFIG_PROP_KEY, JSON.stringify(cfg));',
+        '}',
+        '',
+        'function extractDriveId(raw) {',
+        '  const s = String(raw || "").trim();',
+        '  if (!s) return "";',
+        '  const mFolder = s.match(/\\/folders\\/([a-zA-Z0-9-_]+)/);',
+        '  if (mFolder) return mFolder[1];',
+        '  const mDoc = s.match(/\\/d\\/([a-zA-Z0-9-_]+)/);',
+        '  if (mDoc) return mDoc[1];',
+        '  return s;',
+        '}',
+        '',
+        'function ensureRootFolder() {',
+        '  const cfg = loadStoredConfig();',
+        '  if (cfg.rootFolderId) {',
+        '    try {',
+        '      const existing = DriveApp.getFolderById(cfg.rootFolderId);',
+        '      if (!existing.isTrashed()) return existing;',
+        '    } catch (e) {}',
+        '  }',
+        '  const rootIt = DriveApp.getRootFolder().getFoldersByName(DEFAULT_ROOT_FOLDER_NAME);',
+        '  const folder = rootIt.hasNext() ? rootIt.next() : DriveApp.getRootFolder().createFolder(DEFAULT_ROOT_FOLDER_NAME);',
+        '  cfg.rootFolderId = folder.getId();',
+        '  persistConfig(cfg);',
+        '  return folder;',
+        '}',
+        '',
+        'function formatKstDateTime(val) {',
+        '  if (!val) return "";',
+        '  const s = String(val).trim();',
+        '  if (/^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(s)) return s;',
+        '  const d = new Date(s);',
+        '  if (isNaN(d.getTime())) return s;',
+        '  return Utilities.formatDate(d, "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");',
+        '}',
+        '',
+        'function handleGetConfig() {',
+        '  const cfg = loadStoredConfig();',
+        '  const root = ensureRootFolder();',
+        '  return jsonRes({',
+        '    ok: true,',
+        '    config: {',
+        '      rootFolderId: root.getId(),',
+        '      rootFolderName: root.getName(),',
+        '      rootFolderUrl: root.getUrl(),',
+        '      isDefaultPassword: String(cfg.password || DEFAULT_INITIAL_PASSWORD) === DEFAULT_INITIAL_PASSWORD,',
+        '      notifyEnabled: cfg.notifyEnabled !== false,',
+        '      notifyEmail: cfg.notifyEmail || "",',
+        '      publicAppUrl: cfg.publicAppUrl || ""',
+        '    }',
+        '  });',
+        '}',
+        '',
+        'function handleSaveConfig(input, authPassword) {',
+        '  const cfg = loadStoredConfig();',
+        '  const nextRootId = extractDriveId(input.rootFolderId);',
+        '  if (nextRootId) {',
+        '    try {',
+        '      const f = DriveApp.getFolderById(nextRootId);',
+        '      if (f.isTrashed()) throw new Error("휴지통에 있는 폴더입니다.");',
+        '      cfg.rootFolderId = f.getId();',
+        '    } catch (e) {',
+        '      return jsonRes({ ok: false, error: "입력한 루트 폴더를 열 수 없습니다. 폴더 주소나 권한을 확인해 주세요." });',
+        '    }',
+        '  } else {',
+        '    cfg.rootFolderId = "";',
+        '  }',
+        '',
+        '  const newPw = String(input.newPassword || "").trim();',
+        '  if (newPw) {',
+        '    const curCheck = String(input.currentPassword || "").trim();',
+        '    if (!curCheck || curCheck !== String(cfg.password || DEFAULT_INITIAL_PASSWORD)) {',
+        '      return jsonRes({ ok: false, error: "비밀번호를 변경하려면 현재 접속 비밀번호를 정확히 입력해 주세요." });',
+        '    }',
+        '    if (newPw.length < 4) {',
+        '      return jsonRes({ ok: false, error: "새 비밀번호는 4자 이상으로 설정해 주세요." });',
+        '    }',
+        '    cfg.password = newPw;',
+        '  }',
+        '',
+        '  cfg.notifyEnabled = input.notifyEnabled !== false;',
+        '  cfg.notifyEmail = String(input.notifyEmail || "").trim();',
+        '  cfg.publicAppUrl = String(input.publicAppUrl || "").trim();',
+        '  persistConfig(cfg);',
+        '  ensureRootFolder();',
+        '  return handleGetConfig();',
+        '}',
+        '',
+        'function handleSendTestEmail(overrideEmail) {',
+        '  const cfg = loadStoredConfig();',
+        '  const target = String(overrideEmail || "").trim() || String(cfg.notifyEmail || "").trim();',
+        '  if (!target) return jsonRes({ ok: false, error: "알림 받을 이메일 주소를 먼저 입력해 주세요." });',
+        '  const kstNow = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");',
+        '  MailApp.sendEmail({',
+        '    to: target,',
+        '    subject: "[수행평가 전자서명] 알림 이메일 테스트",',
+        '    body: "수행평가 전자서명 알림 메일이 정상적으로 연결되었습니다.\\n발송 시각: " + kstNow',
+        '  });',
+        '  return jsonRes({ ok: true, sentTo: target });',
+        '}',
+        '',
+        'function handleCreateSubfolder(folderName) {',
+        '  const name = String(folderName || "").trim();',
+        '  if (!name) return jsonRes({ ok: false, error: "만들 폴더 이름을 입력해 주세요." });',
+        '  const root = ensureRootFolder();',
+        '  const it = root.getFoldersByName(name);',
+        '  const folder = it.hasNext() ? it.next() : root.createFolder(name);',
+        '  return jsonRes({ ok: true, id: folder.getId(), name: folder.getName(), url: folder.getUrl() });',
         '}',
         '',
         'function readJsonFile(folder, fileName) {',
@@ -2156,7 +2485,7 @@
         '}',
         '',
         'function handleListFolders() {',
-        '  const root = DriveApp.getFolderById(ROOT_FOLDER_ID);',
+        '  const root = ensureRootFolder();',
         '  const it = root.getFolders();',
         '  const folders = [];',
         '  while (it.hasNext()) {',
@@ -2168,7 +2497,49 @@
         '  folders.sort(function (a, b) {',
         '    return b.name.localeCompare(a.name, "ko", { numeric: true });',
         '  });',
-        '  return jsonRes({ ok: true, rootName: root.getName(), folders: folders });',
+        '  const hasRootPdf = root.getFilesByType(MimeType.PDF).hasNext();',
+        '  if (hasRootPdf || folders.length === 0) {',
+        '    folders.unshift({ id: root.getId(), name: root.getName() + " (기본 폴더)" });',
+        '  }',
+        '  return jsonRes({ ok: true, rootName: root.getName(), rootUrl: root.getUrl(), folders: folders });',
+        '}',
+        '',
+        'function getSigBucket(allSigs, fileId, fileName) {',
+        '  const byName = (fileName && allSigs[fileName] && typeof allSigs[fileName] === "object") ? allSigs[fileName] : {};',
+        '  const byId = (fileId && allSigs[fileId] && typeof allSigs[fileId] === "object") ? allSigs[fileId] : {};',
+        '  return Object.assign({}, byName, byId);',
+        '}',
+        '',
+        'function migrateSigKeyToFileId(allSigs, fileId, fileName) {',
+        '  if (!fileId) return false;',
+        '  let changed = false;',
+        '  if (fileName && fileName !== fileId && allSigs[fileName] && typeof allSigs[fileName] === "object") {',
+        '    const merged = Object.assign({}, allSigs[fileName], allSigs[fileId] || {});',
+        '    allSigs[fileId] = merged;',
+        '    delete allSigs[fileName];',
+        '    changed = true;',
+        '  }',
+        '  return changed;',
+        '}',
+        '',
+        'function findOrphanedSignatureKeys(folder, allSigs) {',
+        '  const known = {};',
+        '  const it = folder.getFilesByType(MimeType.PDF);',
+        '  while (it.hasNext()) {',
+        '    const f = it.next();',
+        '    known[f.getId()] = true;',
+        '    known[f.getName()] = true;',
+        '  }',
+        '  const orphans = [];',
+        '  Object.keys(allSigs || {}).forEach(function (k) {',
+        '    if (known[k]) return;',
+        '    const bucket = allSigs[k];',
+        '    if (bucket && typeof bucket === "object") {',
+        '      const cnt = Object.keys(bucket).length;',
+        '      if (cnt > 0) orphans.push({ key: k, count: cnt });',
+        '    }',
+        '  });',
+        '  return orphans;',
         '}',
         '',
         'function handleListPdfs(folderId) {',
@@ -2178,9 +2549,10 @@
         '  const pdfs = [];',
         '  while (it.hasNext()) {',
         '    const f = it.next();',
+        '    const id = f.getId();',
         '    const name = f.getName();',
-        '    const signedCount = sigMap[name] ? Object.keys(sigMap[name]).length : 0;',
-        '    pdfs.push({ id: f.getId(), name: name, signedCount: signedCount });',
+        '    const merged = getSigBucket(sigMap, id, name);',
+        '    pdfs.push({ id: id, name: name, signedCount: Object.keys(merged).length });',
         '  }',
         '  pdfs.sort(function (a, b) {',
         '    return a.name.localeCompare(b.name, "ko", { numeric: true });',
@@ -2194,28 +2566,126 @@
         '  const fileName = file.getName();',
         '  const pdfBase64 = Utilities.base64Encode(file.getBlob().getBytes());',
         '  const allSigs = readJsonFile(folder, SIG_FILE_NAME);',
-        '  const signatures = allSigs[fileName] || {};',
-        '  return jsonRes({ ok: true, fileName: fileName, pdfBase64: pdfBase64, signatures: signatures });',
+        '  if (migrateSigKeyToFileId(allSigs, fileId, fileName)) {',
+        '    writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
+        '  }',
+        '  const signatures = getSigBucket(allSigs, fileId, fileName);',
+        '  const orphanedRecords = findOrphanedSignatureKeys(folder, allSigs);',
+        '  return jsonRes({',
+        '    ok: true, fileId: fileId, fileName: fileName, pdfBase64: pdfBase64,',
+        '    signatures: signatures, orphanedRecords: orphanedRecords',
+        '  });',
         '}',
         '',
-        'function handleSaveSignature(folderId, pdfFileName, studentKey, signature) {',
+        'function handleRenamePdf(folderId, fileId, newName) {',
+        '  const lock = LockService.getScriptLock();',
+        '  if (!lock.tryLock(15000)) return jsonRes({ ok: false, error: "다른 기기에서 작업 중입니다." });',
+        '  try {',
+        '    let clean = String(newName || "").trim();',
+        '    if (!clean) return jsonRes({ ok: false, error: "새 파일 이름을 입력해 주세요." });',
+        '    if (!/\\.pdf$/i.test(clean)) clean += ".pdf";',
+        '    const folder = DriveApp.getFolderById(folderId);',
+        '    const file = DriveApp.getFileById(fileId);',
+        '    const oldName = file.getName();',
+        '    const allSigs = readJsonFile(folder, SIG_FILE_NAME);',
+        '    if (migrateSigKeyToFileId(allSigs, fileId, oldName)) {',
+        '      writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
+        '    }',
+        '    file.setName(clean);',
+        '    const root = ensureRootFolder();',
+        '    const tokens = readJsonFile(root, TOKEN_FILE_NAME);',
+        '    let tChanged = false;',
+        '    Object.keys(tokens).forEach(function (k) {',
+        '      const t = tokens[k];',
+        '      if (t && t.folderId === folderId && (t.fileId === fileId || t.pdfFileName === oldName)) {',
+        '        t.fileId = fileId;',
+        '        t.pdfFileName = clean;',
+        '        tChanged = true;',
+        '      }',
+        '    });',
+        '    if (tChanged) writeJsonFile(root, TOKEN_FILE_NAME, tokens);',
+        '    return jsonRes({ ok: true, fileId: fileId, fileName: clean });',
+        '  } finally { lock.releaseLock(); }',
+        '}',
+        '',
+        'function handleRecoverOrphanedSignatures(folderId, fileId, sourceKey) {',
+        '  const lock = LockService.getScriptLock();',
+        '  if (!lock.tryLock(15000)) return jsonRes({ ok: false, error: "잠시 후 다시 시도해 주세요." });',
+        '  try {',
+        '    const folder = DriveApp.getFolderById(folderId);',
+        '    const file = DriveApp.getFileById(fileId);',
+        '    const fileName = file.getName();',
+        '    const allSigs = readJsonFile(folder, SIG_FILE_NAME);',
+        '    const oldBucket = allSigs[sourceKey];',
+        '    if (!oldBucket || typeof oldBucket !== "object") {',
+        '      return jsonRes({ ok: false, error: "복구할 서명 기록을 찾지 못했습니다." });',
+        '    }',
+        '    migrateSigKeyToFileId(allSigs, fileId, fileName);',
+        '    const merged = Object.assign({}, oldBucket, allSigs[fileId] || {});',
+        '    allSigs[fileId] = merged;',
+        '    if (sourceKey !== fileId) delete allSigs[sourceKey];',
+        '    writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
+        '',
+        '    const root = ensureRootFolder();',
+        '    const tokens = readJsonFile(root, TOKEN_FILE_NAME);',
+        '    let tChanged = false;',
+        '    Object.keys(tokens).forEach(function (k) {',
+        '      const t = tokens[k];',
+        '      if (t && t.folderId === folderId && (t.pdfFileName === sourceKey || t.fileId === sourceKey)) {',
+        '        t.fileId = fileId;',
+        '        t.pdfFileName = fileName;',
+        '        tChanged = true;',
+        '      }',
+        '    });',
+        '    if (tChanged) writeJsonFile(root, TOKEN_FILE_NAME, tokens);',
+        '',
+        '    return jsonRes({',
+        '      ok: true,',
+        '      signatures: merged,',
+        '      recoveredCount: Object.keys(oldBucket).length,',
+        '      orphanedRecords: findOrphanedSignatureKeys(folder, allSigs)',
+        '    });',
+        '  } finally { lock.releaseLock(); }',
+        '}',
+        '',
+        'function handleSaveSignature(folderId, fileId, pdfFileName, studentKey, signature) {',
         '  const lock = LockService.getScriptLock();',
         '  if (!lock.tryLock(15000)) {',
         '    return jsonRes({ ok: false, error: "다른 기기에서 저장 중입니다. 잠시 후 다시 시도해 주세요." });',
         '  }',
         '  try {',
+        '    const kstNow = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");',
         '    const folder = DriveApp.getFolderById(folderId);',
         '    const allSigs = readJsonFile(folder, SIG_FILE_NAME);',
-        '    if (!allSigs[pdfFileName]) allSigs[pdfFileName] = {};',
-        '    allSigs[pdfFileName][studentKey] = signature;',
+        '    const targetKey = fileId || pdfFileName;',
+        '    if (fileId) migrateSigKeyToFileId(allSigs, fileId, pdfFileName);',
+        '    if (!allSigs[targetKey]) allSigs[targetKey] = {};',
+        '    const sigToSave = Object.assign({}, signature || {}, { updatedAt: kstNow });',
+        '    allSigs[targetKey][studentKey] = sigToSave;',
         '    writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
-        '    return jsonRes({ ok: true });',
+        '',
+        '    // 교실에서 서명 저장 시 기존에 발급한 해당 학생의 원격 링크 즉시 자동 만료',
+        '    const root = ensureRootFolder();',
+        '    const tokens = readJsonFile(root, TOKEN_FILE_NAME);',
+        '    let expiredCount = 0;',
+        '    Object.keys(tokens).forEach(function (k) {',
+        '      const t = tokens[k];',
+        '      const samePdf = (fileId && t && t.fileId === fileId) || (t && t.pdfFileName === pdfFileName);',
+        '      if (t && t.folderId === folderId && samePdf && t.studentKey === studentKey && !t.expiredByClassroom) {',
+        '        t.expiredByClassroom = true;',
+        '        t.signedAt = kstNow;',
+        '        t.expiresAt = Date.now() - 1000;',
+        '        expiredCount++;',
+        '      }',
+        '    });',
+        '    if (expiredCount > 0) writeJsonFile(root, TOKEN_FILE_NAME, tokens);',
+        '    return jsonRes({ ok: true, updatedAt: kstNow, expiredLinks: expiredCount });',
         '  } finally {',
         '    lock.releaseLock();',
         '  }',
         '}',
         '',
-        'function handleDeleteSignature(folderId, pdfFileName, studentKey) {',
+        'function handleDeleteSignature(folderId, fileId, pdfFileName, studentKey) {',
         '  const lock = LockService.getScriptLock();',
         '  if (!lock.tryLock(15000)) {',
         '    return jsonRes({ ok: false, error: "잠시 후 다시 시도해 주세요." });',
@@ -2223,10 +2693,16 @@
         '  try {',
         '    const folder = DriveApp.getFolderById(folderId);',
         '    const allSigs = readJsonFile(folder, SIG_FILE_NAME);',
-        '    if (allSigs[pdfFileName] && allSigs[pdfFileName][studentKey]) {',
-        '      delete allSigs[pdfFileName][studentKey];',
-        '      writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
+        '    let changed = false;',
+        '    if (fileId && allSigs[fileId] && allSigs[fileId][studentKey]) {',
+        '      delete allSigs[fileId][studentKey];',
+        '      changed = true;',
         '    }',
+        '    if (pdfFileName && allSigs[pdfFileName] && allSigs[pdfFileName][studentKey]) {',
+        '      delete allSigs[pdfFileName][studentKey];',
+        '      changed = true;',
+        '    }',
+        '    if (changed) writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
         '    return jsonRes({ ok: true });',
         '  } finally {',
         '    lock.releaseLock();',
@@ -2259,17 +2735,23 @@
         '    return jsonRes({ ok: false, error: "잠시 후 다시 시도해 주세요." });',
         '  }',
         '  try {',
-        '    const root = DriveApp.getFolderById(ROOT_FOLDER_ID);',
+        '    const root = ensureRootFolder();',
         '    const tokens = readJsonFile(root, TOKEN_FILE_NAME);',
         '    const now = Date.now();',
         '    Object.keys(tokens).forEach(function (k) {',
-        '      if (tokens[k].expiresAt && tokens[k].expiresAt < now) delete tokens[k];',
+        '      const t = tokens[k];',
+        '      if (!t) { delete tokens[k]; return; }',
+        '      const expiredOverDay = t.expiresAt && (t.expiresAt + 24 * 60 * 60 * 1000 < now);',
+        '      const samePdf = (req.fileId && t.fileId === req.fileId) || (t.pdfFileName === req.pdfFileName);',
+        '      const sameStudent = t.folderId === req.folderId && samePdf && t.studentKey === req.studentKey;',
+        '      if (expiredOverDay || sameStudent) delete tokens[k];',
         '    });',
         '',
         '    const token = generateSecureToken();',
         '    const expiresAt = now + TOKEN_EXPIRE_DAYS * 24 * 60 * 60 * 1000;',
         '    tokens[token] = {',
         '      folderId: req.folderId,',
+        '      fileId: req.fileId || "",',
         '      pdfFileName: req.pdfFileName,',
         '      studentKey: req.studentKey,',
         '      banNo: req.banNo,',
@@ -2290,10 +2772,14 @@
         '',
         'function handleCheckRemoteToken(token) {',
         '  if (!token) return jsonRes({ ok: false, error: "링크 토큰이 없습니다." });',
-        '  const root = DriveApp.getFolderById(ROOT_FOLDER_ID);',
+        '  const root = ensureRootFolder();',
         '  const tokens = readJsonFile(root, TOKEN_FILE_NAME);',
         '  const rec = tokens[token];',
-        '  if (!rec) return jsonRes({ ok: false, error: "존재하지 않는 링크입니다." });',
+        '  if (!rec) return jsonRes({ ok: false, error: "존재하지 않거나 만료된 링크입니다." });',
+        '  if (rec.expiredByClassroom) {',
+        '    const doneTime = formatKstDateTime(rec.signedAt);',
+        '    return jsonRes({ ok: false, error: "이미 서명이 완료되어 자동으로 만료된 링크입니다." + (doneTime ? " (완료 시각: " + doneTime + ")" : "") });',
+        '  }',
         '  if (rec.expiresAt && rec.expiresAt < Date.now()) {',
         '    return jsonRes({ ok: false, error: "유효기간(7일)이 만료된 링크입니다." });',
         '  }',
@@ -2301,11 +2787,16 @@
         '}',
         '',
         'function handleVerifyRemoteStudent(token, inputName) {',
-        '  const root = DriveApp.getFolderById(ROOT_FOLDER_ID);',
+        '  const root = ensureRootFolder();',
         '  const tokens = readJsonFile(root, TOKEN_FILE_NAME);',
         '  const rec = tokens[token];',
-        '  if (!rec || (rec.expiresAt && rec.expiresAt < Date.now())) {',
-        '    return jsonRes({ ok: false, error: "유효하지 않거나 만료된 링크입니다." });',
+        '  if (!rec) return jsonRes({ ok: false, error: "존재하지 않거나 만료된 링크입니다." });',
+        '  if (rec.expiredByClassroom) {',
+        '    const doneTime = formatKstDateTime(rec.signedAt);',
+        '    return jsonRes({ ok: false, error: "이미 서명이 완료되어 자동으로 만료된 링크입니다." + (doneTime ? " (완료 시각: " + doneTime + ")" : "") });',
+        '  }',
+        '  if (rec.expiresAt && rec.expiresAt < Date.now()) {',
+        '    return jsonRes({ ok: false, error: "유효기간(7일)이 만료된 링크입니다." });',
         '  }',
         '  const cleanIn = String(inputName || "").replace(/\\s+/g, "");',
         '  const cleanTarget = String(rec.name || "").replace(/\\s+/g, "");',
@@ -2314,8 +2805,10 @@
         '  }',
         '  const folder = DriveApp.getFolderById(rec.folderId);',
         '  const allSigs = readJsonFile(folder, SIG_FILE_NAME);',
-        '  const savedSig = allSigs[rec.pdfFileName] && allSigs[rec.pdfFileName][rec.studentKey];',
+        '  const bucket = getSigBucket(allSigs, rec.fileId, rec.pdfFileName);',
+        '  const savedSig = bucket[rec.studentKey];',
         '  const alreadySigned = Boolean(savedSig);',
+        '  const kstSignedAt = formatKstDateTime(rec.signedAt || (savedSig && savedSig.updatedAt ? savedSig.updatedAt : ""));',
         '  return jsonRes({',
         '    ok: true,',
         '    banNo: rec.banNo,',
@@ -2324,7 +2817,7 @@
         '    domains: rec.domains,',
         '    total: rec.total,',
         '    alreadySigned: alreadySigned,',
-        '    signedAt: rec.signedAt || (savedSig && savedSig.updatedAt ? savedSig.updatedAt : "")',
+        '    signedAt: kstSignedAt',
         '  });',
         '}',
         '',
@@ -2334,11 +2827,16 @@
         '    return jsonRes({ ok: false, error: "서버가 혼잡합니다. 잠시 후 다시 눌러주세요." });',
         '  }',
         '  try {',
-        '    const root = DriveApp.getFolderById(ROOT_FOLDER_ID);',
+        '    const root = ensureRootFolder();',
         '    const tokens = readJsonFile(root, TOKEN_FILE_NAME);',
         '    const rec = tokens[token];',
-        '    if (!rec || (rec.expiresAt && rec.expiresAt < Date.now())) {',
-        '      return jsonRes({ ok: false, error: "유효하지 않거나 만료된 링크입니다." });',
+        '    if (!rec) return jsonRes({ ok: false, error: "존재하지 않거나 만료된 링크입니다." });',
+        '    if (rec.expiredByClassroom) {',
+        '      const doneTime = formatKstDateTime(rec.signedAt);',
+        '      return jsonRes({ ok: false, alreadySigned: true, signedAt: doneTime, error: "이미 서명이 완료되어 자동으로 만료된 링크입니다." });',
+        '    }',
+        '    if (rec.expiresAt && rec.expiresAt < Date.now()) {',
+        '      return jsonRes({ ok: false, error: "유효기간(7일)이 만료된 링크입니다." });',
         '    }',
         '    if (String(inputName || "").replace(/\\s+/g, "") !== String(rec.name || "").replace(/\\s+/g, "")) {',
         '      return jsonRes({ ok: false, error: "본인 확인 정보가 일치하지 않습니다." });',
@@ -2346,23 +2844,41 @@
         '',
         '    const folder = DriveApp.getFolderById(rec.folderId);',
         '    const allSigs = readJsonFile(folder, SIG_FILE_NAME);',
-        '    if (!allSigs[rec.pdfFileName]) allSigs[rec.pdfFileName] = {};',
-        '    allSigs[rec.pdfFileName][rec.studentKey] = {',
+        '    const targetKey = rec.fileId || rec.pdfFileName;',
+        '    if (rec.fileId) migrateSigKeyToFileId(allSigs, rec.fileId, rec.pdfFileName);',
+        '    if (!allSigs[targetKey]) allSigs[targetKey] = {};',
+        '',
+        '    // 서버 덮어쓰기 차단: 이미 등록된 서명이 있으면 덮어쓰지 않고 즉시 차단',
+        '    const bucket = getSigBucket(allSigs, rec.fileId, rec.pdfFileName);',
+        '    const existingSig = bucket[rec.studentKey];',
+        '    if (existingSig) {',
+        '      const existingTime = formatKstDateTime(existingSig.updatedAt || rec.signedAt);',
+        '      return jsonRes({',
+        '        ok: false,',
+        '        alreadySigned: true,',
+        '        signedAt: existingTime,',
+        '        error: "이미 서명이 완료되어 기존 서명을 덮어쓸 수 없습니다."',
+        '      });',
+        '    }',
+        '',
+        '    const kstNow = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");',
+        '    allSigs[targetKey][rec.studentKey] = {',
         '      banNo: rec.banNo,',
         '      name: rec.name,',
         '      strokes: signature.strokes || [],',
         '      aspect: signature.aspect || 2.2,',
-        '      updatedAt: new Date().toISOString()',
+        '      updatedAt: kstNow',
         '    };',
         '    writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
         '',
-        '    const kstNow = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");',
         '    rec.signedAt = kstNow;',
         '    writeJsonFile(root, TOKEN_FILE_NAME, tokens);',
         '',
+        '    // 알림 이메일은 통합 설정에 직접 주소를 입력한 경우에만 발송 (공란 시 미발송)',
         '    try {',
-        '      const toEmail = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();',
-        '      if (toEmail) {',
+        '      const cfg = loadStoredConfig();',
+        '      const toEmail = String(cfg.notifyEmail || "").trim();',
+        '      if (cfg.notifyEnabled !== false && toEmail) {',
         '        MailApp.sendEmail({',
         '          to: toEmail,',
         '          subject: "[수행평가 원격 서명 완료] " + rec.banNo + " " + rec.name,',
@@ -2371,7 +2887,7 @@
         '            + "- 학생: " + rec.banNo + " " + rec.name + "\\n"',
         '            + "- 합계: " + rec.total + "\\n"',
         '            + "- 제출 시각: " + kstNow + "\\n\\n"',
-        '            + "기존 수행평가 전자서명 앱을 열면 해당 학생의 서명이 자동으로 반영되어 있습니다."',
+        '            + "수행평가 전자서명 앱을 열면 해당 학생의 서명이 자동으로 반영되어 있습니다."',
         '        });',
         '      }',
         '    } catch (mailErr) {}',
@@ -2426,12 +2942,22 @@
           },
           domains: [],           // [{ name, xCenter, leftBound, rightBound }]
           students: [],          // [{ banNo, name, scores, total, pageIndex, rowY, rowHeight, fontHeight, bigoCenterX, bigoWidth }]
+          serverConfig: {
+            rootFolderId: '',
+            rootFolderName: '',
+            rootFolderUrl: '',
+            isDefaultPassword: false,
+            notifyEnabled: true,
+            notifyEmail: '',
+            publicAppUrl: ''
+          },
           currentIndex: 0,
-          signatures: {},        // { "1/1|김연우": { banNo, name, strokes: [{ points: [{x, y}] }], aspect, updatedAt } }
+          signatures: {},
+          orphanedRecords: [],        // { "1/1|김연우": { banNo, name, strokes: [{ points: [{x, y}] }], aspect, updatedAt } }
           filterMode: 'all',
           searchQuery: '',
           pdfOpts: { offsetX: 0, offsetY: 0, scale: 100, boldness: 2.8 },
-          uiPrefs: { scoreRatio: 40, fontScale: 150, sigGuideMode: 'box' },
+          uiPrefs: { scoreRatio: 40, fontScale: 150, sigGuideMode: 'student' },
           lastSignedPdfBytes: null
         };
       }
@@ -2459,10 +2985,12 @@
         cloudSelectors: document.getElementById('cloudSelectors'),
         folderSelect: document.getElementById('folderSelect'),
         pdfSelect: document.getElementById('pdfSelect'),
+        btnRenamePdf: document.getElementById('btnRenamePdf'),
         btnRefreshDrive: document.getElementById('btnRefreshDrive'),
         offlineControls: document.getElementById('offlineControls'),
         offlinePdfSwapInput: document.getElementById('offlinePdfSwapInput'),
         topProgressBadge: document.getElementById('topProgressBadge'),
+        btnOpenUnifiedSettings: document.getElementById('btnOpenUnifiedSettings'),
         btnOpenDisplaySettings: document.getElementById('btnOpenDisplaySettings'),
         btnToggleRoster: document.getElementById('btnToggleRoster'),
         btnOpenPreview: document.getElementById('btnOpenPreview'),
@@ -2484,6 +3012,8 @@
         cloudSyncBadge: document.getElementById('cloudSyncBadge'),
         domainGrid: document.getElementById('domainGrid'),
         stTotalScore: document.getElementById('stTotalScore'),
+        orphanRecoveryBar: document.getElementById('orphanRecoveryBar'),
+        orphanRecoveryActions: document.getElementById('orphanRecoveryActions'),
 
         btnResetCurrentSig: document.getElementById('btnResetCurrentSig'),
         canvasWrapper: document.getElementById('canvasWrapper'),
@@ -2594,6 +3124,22 @@
         closeConfirm();
         if (typeof fn === 'function') fn();
       });
+
+
+      function formatNowKst() {
+        try {
+          const parts = new Intl.DateTimeFormat('sv-SE', {
+            timeZone: 'Asia/Seoul',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false
+          }).formatToParts(new Date());
+          const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
+          return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
+        } catch (_) {
+          return new Date().toISOString();
+        }
+      }
 
       function escapeHtml(s) {
         return String(s || '')
@@ -3506,13 +4052,13 @@
         els.sigGuideSample.style.transform = 'scale(1)';
         const sampleText = (els.sigGuideSample.textContent || '').trim();
         const charCount = Math.max(sampleText.length, 1);
-        const byHeight = Math.floor(rect.height * 0.78);
-        const byWidth = Math.floor((rect.width * 0.92) / Math.max(charCount * 1.05, 2.5));
-        const fontSize = Math.max(32, Math.min(byHeight, byWidth, 160));
+        const byHeight = Math.floor(rect.height * 0.86);
+        const byWidth = Math.floor((rect.width * 0.94) / Math.max(charCount * 1.02, 2.4));
+        const fontSize = Math.max(36, Math.min(byHeight, byWidth, 220));
         els.sigGuideSample.style.fontSize = `${fontSize}px`;
 
         const textW = els.sigGuideSample.scrollWidth;
-        const maxW = rect.width * 0.92;
+        const maxW = rect.width * 0.94;
         if (textW > maxW && textW > 0) {
           els.sigGuideSample.style.transform = `scale(${(maxW / textW).toFixed(3)})`;
         }
@@ -3806,7 +4352,7 @@
               points: s.points.map(p => ({ x: p.x, y: p.y }))
             })),
             aspect,
-            updatedAt: new Date().toISOString()
+            updatedAt: formatNowKst()
           };
         } else if (state.signatures[key]) {
           sigPayload = state.signatures[key];
@@ -3823,6 +4369,7 @@
           try {
             await callGasApi('saveSignature', {
               folderId: state.selectedFolderId,
+              fileId: state.selectedFileId,
               pdfFileName: state.pdfFileName,
               studentKey: key,
               signature: sigPayload
@@ -3857,6 +4404,7 @@
               try {
                 await callGasApi('deleteSignature', {
                   folderId: state.selectedFolderId,
+                  fileId: state.selectedFileId,
                   pdfFileName: state.pdfFileName,
                   studentKey: key
                 });
@@ -3907,6 +4455,8 @@
         state.signatures = {};
         els.btnToggleRoster.disabled = true;
         els.btnOpenPreview.disabled = true;
+        els.btnRenamePdf.classList.add('hidden');
+        els.orphanRecoveryBar.classList.add('hidden');
         els.topProgressBadge.classList.add('hidden');
 
         if (!folderId) {
@@ -3968,10 +4518,13 @@
           state.domains = parsed.domains;
           state.students = parsed.students;
           state.signatures = data.signatures || {};
+          state.orphanedRecords = Array.isArray(data.orphanedRecords) ? data.orphanedRecords : [];
           state.currentIndex = 0;
 
           els.btnToggleRoster.disabled = false;
           els.btnOpenPreview.disabled = false;
+          els.btnRenamePdf.classList.remove('hidden');
+          renderOrphanRecoveryBar();
           els.emptyStage.classList.add('hidden');
           els.studentView.classList.remove('hidden');
           setSyncBadge('ok', '☁️ 동기화됨');
@@ -4010,6 +4563,9 @@
           els.appShell.classList.remove('hidden');
           els.cloudSelectors.classList.add('hidden');
           els.offlineControls.classList.remove('hidden');
+          els.btnOpenUnifiedSettings.classList.add('hidden');
+          els.btnRenamePdf.classList.add('hidden');
+          els.orphanRecoveryBar.classList.add('hidden');
           els.btnToggleRoster.disabled = false;
           els.btnOpenPreview.disabled = false;
           els.emptyStage.classList.add('hidden');
@@ -4150,6 +4706,9 @@
         els.folderSelect.innerHTML = '<option value="">학기 폴더 선택...</option>';
         els.pdfSelect.innerHTML = '<option value="">반 PDF 선택...</option>';
         els.pdfSelect.disabled = true;
+        els.btnOpenUnifiedSettings.classList.add('hidden');
+        els.btnRenamePdf.classList.add('hidden');
+        els.orphanRecoveryBar.classList.add('hidden');
         els.topProgressBadge.classList.add('hidden');
         els.rosterList.innerHTML = '';
         els.domainGrid.innerHTML = '';
@@ -4182,13 +4741,19 @@
           state.password = pw;
           state.mode = 'cloud';
 
+          const cfg = await loadServerConfig(true);
           await loadFoldersFromDrive();
 
           els.lockScreen.classList.add('hidden');
           els.appShell.classList.remove('hidden');
           els.cloudSelectors.classList.remove('hidden');
           els.offlineControls.classList.add('hidden');
-          showToast('구글 드라이브에 안전하게 연결되었습니다.', 'success');
+          els.btnOpenUnifiedSettings.classList.remove('hidden');
+          if (cfg && cfg.isDefaultPassword) {
+            showToast('⚠️ 초기 비밀번호(1234)를 사용 중입니다. [⚙️ 통합 설정]에서 비밀번호를 변경해 주세요.', 'info');
+          } else {
+            showToast('구글 드라이브에 안전하게 연결되었습니다.', 'success');
+          }
         } catch (err) {
           state.password = '';
           state.mode = 'locked';
@@ -4314,9 +4879,9 @@
       });
 
       els.btnResetDisplaySettings.addEventListener('click', () => {
-        state.uiPrefs = { scoreRatio: 40, fontScale: 150, sigGuideMode: 'box' };
+        state.uiPrefs = { scoreRatio: 40, fontScale: 150, sigGuideMode: 'student' };
         applyUiPrefs();
-        showToast('화면 설정이 기본값(40:60 / 150% / 점선만)으로 복원되었습니다.', 'info');
+        showToast('화면 설정이 기본값(40:60 / 150% / 학생 이름)으로 복원되었습니다.', 'info');
       });
 
       els.rosterSearchInput.addEventListener('input', (e) => {
@@ -4431,6 +4996,253 @@
         showToast(ok ? 'Code.gs 전체 코드가 클립보드에 복사되었습니다.' : '복사에 실패했습니다. 코드를 직접 선택해 복사해 주세요.', ok ? 'success' : 'error');
       });
 
+
+      /* =======================================================================
+         16-2. 올인원 통합 설정 · PDF 이름 변경 · 이전 서명 기록 복구
+         ======================================================================= */
+      const unifiedModal = document.getElementById('unifiedSettingsModal');
+      const cfgRootFolderStatus = document.getElementById('cfgRootFolderStatus');
+      const cfgRootFolderLink = document.getElementById('cfgRootFolderLink');
+      const cfgRootFolderInput = document.getElementById('cfgRootFolderInput');
+      const cfgNewSubfolderInput = document.getElementById('cfgNewSubfolderInput');
+      const cfgNotifyEnabled = document.getElementById('cfgNotifyEnabled');
+      const cfgNotifyEmail = document.getElementById('cfgNotifyEmail');
+      const cfgCurrentPasswordInput = document.getElementById('cfgCurrentPasswordInput');
+      const cfgNewPasswordInput = document.getElementById('cfgNewPasswordInput');
+      const cfgPublicUrlInput = document.getElementById('cfgPublicUrlInput');
+
+      function applyServerConfigToState(cfg) {
+        if (!cfg) return;
+        state.serverConfig = { ...state.serverConfig, ...cfg };
+      }
+
+      async function loadServerConfig(silent = false) {
+        try {
+          const res = await callGasApi('getConfig');
+          if (res && res.config) {
+            applyServerConfigToState(res.config);
+            return res.config;
+          }
+        } catch (err) {
+          if (!silent) {
+            showToast('최신 무수정 Code.gs로 재배포하면 통합 설정을 사용할 수 있습니다.', 'info');
+          }
+        }
+        return null;
+      }
+
+      function populateUnifiedModalUI() {
+        const cfg = state.serverConfig || {};
+        if (cfg.rootFolderName) {
+          cfgRootFolderStatus.textContent = `현재 연결된 기본 폴더: 📁 ${cfg.rootFolderName}`;
+        } else {
+          cfgRootFolderStatus.textContent = '구글 드라이브의 기본 "수행평가_전자서명" 폴더가 자동 연결됩니다.';
+        }
+        if (cfg.rootFolderUrl) {
+          cfgRootFolderLink.href = cfg.rootFolderUrl;
+          cfgRootFolderLink.classList.remove('hidden');
+        } else {
+          cfgRootFolderLink.classList.add('hidden');
+        }
+        cfgRootFolderInput.value = cfg.rootFolderId || '';
+        cfgNewSubfolderInput.value = '';
+        cfgNotifyEnabled.checked = cfg.notifyEnabled !== false;
+        cfgNotifyEmail.value = cfg.notifyEmail || '';
+        cfgCurrentPasswordInput.value = '';
+        cfgNewPasswordInput.value = '';
+        cfgPublicUrlInput.value = cfg.publicAppUrl || '';
+      }
+
+      const closeUnifiedModal = () => unifiedModal.classList.add('hidden');
+      els.btnOpenUnifiedSettings.addEventListener('click', async () => {
+        unifiedModal.classList.remove('hidden');
+        populateUnifiedModalUI();
+        await loadServerConfig(false);
+        populateUnifiedModalUI();
+      });
+      document.getElementById('btnCloseUnifiedModal')?.addEventListener('click', closeUnifiedModal);
+      document.getElementById('btnCloseUnifiedModalFoot')?.addEventListener('click', closeUnifiedModal);
+      document.getElementById('btnOpenGasGuideTop')?.addEventListener('click', () => els.gasGuideModal.classList.remove('hidden'));
+
+      document.getElementById('btnCreateSubfolder')?.addEventListener('click', async (ev) => {
+        const name = cfgNewSubfolderInput.value.trim();
+        if (!name) {
+          showToast('만들 하위 폴더 이름을 먼저 입력해 주세요.', 'error');
+          return;
+        }
+        const btn = ev.currentTarget;
+        btn.disabled = true;
+        btn.textContent = '⏳ 생성 중...';
+        try {
+          const res = await callGasApi('createSubfolder', { name });
+          cfgNewSubfolderInput.value = '';
+          showToast(`📁 "${res.name}" 폴더가 생성되었습니다!`, 'success');
+          await loadFoldersFromDrive();
+        } catch (err) {
+          showToast(`폴더 생성 실패: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '➕ 폴더 생성';
+        }
+      });
+
+      document.getElementById('btnSendTestEmail')?.addEventListener('click', async (ev) => {
+        const emailVal = cfgNotifyEmail.value.trim();
+        if (!emailVal) {
+          showToast('테스트 메일을 받을 이메일 주소를 먼저 입력해 주세요.', 'error');
+          cfgNotifyEmail.focus();
+          return;
+        }
+        const btn = ev.currentTarget;
+        btn.disabled = true;
+        btn.textContent = '⏳ 발송 중...';
+        try {
+          const res = await callGasApi('sendTestEmail', { email: emailVal });
+          showToast(`✉️ 테스트 메일이 ${res.sentTo} 로 발송되었습니다!`, 'success');
+        } catch (err) {
+          showToast(`테스트 메일 실패: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✉️ 테스트 메일';
+        }
+      });
+
+      document.getElementById('btnSaveUnifiedSettings')?.addEventListener('click', async (ev) => {
+        const btn = ev.currentTarget;
+        btn.disabled = true;
+        btn.textContent = '⏳ 서버에 저장 중...';
+        try {
+          const prevRootId = state.serverConfig.rootFolderId;
+          const curPw = cfgCurrentPasswordInput.value.trim();
+          const newPw = cfgNewPasswordInput.value.trim();
+          const res = await callGasApi('saveConfig', {
+            config: {
+              rootFolderId: cfgRootFolderInput.value.trim(),
+              notifyEnabled: cfgNotifyEnabled.checked,
+              notifyEmail: cfgNotifyEmail.value.trim(),
+              currentPassword: curPw,
+              newPassword: newPw,
+              publicAppUrl: cfgPublicUrlInput.value.trim()
+            }
+          });
+          if (res && res.config) {
+            applyServerConfigToState(res.config);
+            if (newPw) state.password = newPw;
+          }
+          closeUnifiedModal();
+          showToast('✅ 모든 설정이 구글 서버에 저장되어 즉시 반영되었습니다!', 'success');
+
+          if (prevRootId !== state.serverConfig.rootFolderId) {
+            await loadFoldersFromDrive();
+          }
+        } catch (err) {
+          showToast(`설정 저장 실패: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '💾 모든 설정 저장';
+        }
+      });
+
+      // 이전 파일명 서명 기록 1클릭 복구 배너
+      function renderOrphanRecoveryBar() {
+        const list = state.orphanedRecords || [];
+        if (state.mode !== 'cloud' || list.length === 0) {
+          els.orphanRecoveryBar.classList.add('hidden');
+          els.orphanRecoveryActions.innerHTML = '';
+          return;
+        }
+        els.orphanRecoveryBar.classList.remove('hidden');
+        els.orphanRecoveryActions.innerHTML = '';
+        list.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-primary';
+          btn.style.minHeight = '30px';
+          btn.style.padding = '4px 11px';
+          btn.style.fontSize = '12px';
+          btn.textContent = `📥 "${item.key}" (${item.count}명) 복구하기`;
+          btn.addEventListener('click', () => {
+            openConfirm(
+              '이전 서명 기록 복구',
+              `이전 파일명 "${item.key}"에 저장되어 있던 서명 ${item.count}건을 현재 열려 있는 "${state.pdfFileName}"로 복구해 연결하시겠습니까?`,
+              async () => {
+                setSyncBadge('syncing', '⏳ 서명 기록 복구 중...');
+                try {
+                  const res = await callGasApi('recoverOrphanedSignatures', {
+                    folderId: state.selectedFolderId,
+                    fileId: state.selectedFileId,
+                    sourceKey: item.key
+                  });
+                  state.signatures = res.signatures || {};
+                  state.orphanedRecords = Array.isArray(res.orphanedRecords) ? res.orphanedRecords : [];
+                  renderOrphanRecoveryBar();
+                  setSyncBadge('ok', '☁️ 동기화됨');
+                  selectStudent(state.currentIndex);
+                  showToast(`✅ 이전 서명 기록 ${res.recoveredCount || item.count}건이 성공적으로 복구되었습니다!`, 'success');
+                } catch (err) {
+                  setSyncBadge('error', '⚠️ 복구 실패');
+                  showToast(`복구 실패: ${err.message}`, 'error');
+                }
+              }
+            );
+          });
+          els.orphanRecoveryActions.appendChild(btn);
+        });
+      }
+
+      // 앱 내 안전한 PDF 파일명 변경 모달
+      const renamePdfModal = document.getElementById('renamePdfModal');
+      const renamePdfInput = document.getElementById('renamePdfInput');
+      const closeRenameModal = () => renamePdfModal.classList.add('hidden');
+
+      els.btnRenamePdf.addEventListener('click', () => {
+        if (state.mode !== 'cloud' || !state.selectedFileId) return;
+        renamePdfInput.value = state.pdfFileName || '';
+        renamePdfModal.classList.remove('hidden');
+        setTimeout(() => {
+          renamePdfInput.focus();
+          const dotIdx = renamePdfInput.value.lastIndexOf('.');
+          renamePdfInput.setSelectionRange(0, dotIdx > 0 ? dotIdx : renamePdfInput.value.length);
+        }, 40);
+      });
+      document.getElementById('btnCloseRenameModal')?.addEventListener('click', closeRenameModal);
+      document.getElementById('btnCancelRenamePdf')?.addEventListener('click', closeRenameModal);
+
+      async function executeRenamePdf() {
+        const newName = renamePdfInput.value.trim();
+        if (!newName) {
+          showToast('새 파일 이름을 입력해 주세요.', 'error');
+          return;
+        }
+        const btn = document.getElementById('btnConfirmRenamePdf');
+        btn.disabled = true;
+        btn.textContent = '⏳ 변경 중...';
+        try {
+          const res = await callGasApi('renamePdf', {
+            folderId: state.selectedFolderId,
+            fileId: state.selectedFileId,
+            newName
+          });
+          state.pdfFileName = res.fileName;
+          const opt = Array.from(els.pdfSelect.options).find(o => o.value === state.selectedFileId);
+          if (opt) {
+            const cnt = Object.keys(state.signatures || {}).length;
+            opt.textContent = cnt > 0 ? `📄 ${res.fileName} (서명 ${cnt})` : `📄 ${res.fileName}`;
+          }
+          closeRenameModal();
+          showToast(`✏️ 파일 이름이 "${res.fileName}"으로 안전하게 변경되었습니다.`, 'success');
+        } catch (err) {
+          showToast(`이름 변경 실패: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✓ 이름 변경';
+        }
+      }
+      document.getElementById('btnConfirmRenamePdf')?.addEventListener('click', executeRenamePdf);
+      renamePdfInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); executeRenamePdf(); }
+      });
+
       /* =======================================================================
          17. 장기결석 학생용 개별 링크 발급·복사 & 스마트폰 전용 확인·서명 모드
          ======================================================================= */
@@ -4454,6 +5266,7 @@
         try {
           const data = await callGasApi('createRemoteLink', {
             folderId: state.selectedFolderId,
+            fileId: state.selectedFileId,
             pdfFileName: state.pdfFileName,
             studentKey: getStudentKey(student),
             banNo: student.banNo,
@@ -4466,7 +5279,12 @@
             total: student.total || '-'
           });
 
-          const baseUrl = `${window.location.origin}${window.location.pathname}`;
+          const configuredPublic = (state.serverConfig && state.serverConfig.publicAppUrl) || PUBLIC_APP_URL || '';
+          let baseUrl = configuredPublic ? configuredPublic.trim() : `${window.location.origin}${window.location.pathname}`;
+          if (!/^https?:\/\//i.test(baseUrl)) {
+            showToast('⚠️ PC 로컬 파일(file://)에서는 스마트폰용 링크를 만들 수 없습니다. GitHub Pages 등 https:// 주소로 접속하거나 [⚙️ 통합 설정]에 배포 주소를 입력해 주세요.', 'error');
+            return;
+          }
           const params = new URLSearchParams();
           params.set('t', data.token);
           if (state.gasUrl && state.gasUrl !== DEFAULT_GAS_URL) {
@@ -4475,24 +5293,11 @@
           const remoteUrl = `${baseUrl}?${params.toString()}`;
           lastGeneratedRemoteInfo = { student, url: remoteUrl };
 
-          let copied = false;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            try {
-              await navigator.clipboard.writeText(remoteUrl);
-              copied = true;
-            } catch (_) {}
-          }
-          if (!copied) {
-            copied = copyTextSafe(remoteUrl);
-          }
-
-          if (copied) {
-            showToast(`🔗 ${student.banNo} ${student.name} 개별 서명 링크가 복사되었습니다! (7일간 유효)`, 'success');
-          } else {
-            remoteLinkModalTitle.textContent = `🔗 ${student.banNo} ${student.name} 개별 링크`;
-            remoteLinkInput.value = remoteUrl;
-            remoteLinkModal.classList.remove('hidden');
-          }
+          const defaultMsg = `[수행평가 성적 확인 및 서명 안내]\n${student.name} 학생의 수행평가 점수(${state.docMeta.summary || '수행평가'})를 아래 링크에서 확인 후 서명해 주세요.\n(본인 성명 입력 필요 / 7일간 유효)\n${remoteUrl}`;
+          remoteLinkModalTitle.textContent = `🔗 ${student.banNo} ${student.name} 개별 서명 링크`;
+          remoteLinkInput.value = remoteUrl;
+          document.getElementById('remoteMsgPreview').value = defaultMsg;
+          remoteLinkModal.classList.remove('hidden');
         } catch (err) {
           showToast(`링크 생성 실패: ${err.message}`, 'error');
         } finally {
@@ -4515,17 +5320,17 @@
         remoteLinkModal.classList.add('hidden');
       });
 
-      document.getElementById('btnCopyRemoteUrlOnly').addEventListener('click', () => {
+      document.getElementById('btnCopyRemoteUrlOnly').addEventListener('click', async () => {
         const ok = copyTextSafe(remoteLinkInput.value);
-        showToast(ok ? '링크가 복사되었습니다.' : '링크를 길게 눌러 복사해 주세요.', ok ? 'success' : 'error');
+        showToast(ok ? '🔗 링크만 복사되었습니다.' : '링크를 길게 눌러 복사해 주세요.', ok ? 'success' : 'error');
+        if (ok) remoteLinkModal.classList.add('hidden');
       });
 
-      document.getElementById('btnCopyRemoteMsg').addEventListener('click', () => {
-        if (!lastGeneratedRemoteInfo) return;
-        const { student, url } = lastGeneratedRemoteInfo;
-        const msg = `[수행평가 성적 확인 및 서명 안내]\n${student.name} 학생의 수행평가 점수를 아래 링크에서 확인 후 서명해 주세요.\n(본인 성명 입력 필요 / 7일간 유효)\n${url}`;
+      document.getElementById('btnCopyRemoteMsg').addEventListener('click', async () => {
+        const msg = document.getElementById('remoteMsgPreview').value;
         const ok = copyTextSafe(msg);
-        showToast(ok ? '문자 안내 문구와 링크가 복사되었습니다.' : '복사에 실패했습니다.', ok ? 'success' : 'error');
+        showToast(ok ? '💬 안내 문구와 링크가 복사되었습니다.' : '복사에 실패했습니다.', ok ? 'success' : 'error');
+        if (ok) remoteLinkModal.classList.add('hidden');
       });
 
       /** 학생 스마트폰 전용 원격 확인·서명 화면 초기화 (?t=토큰) */
@@ -4559,7 +5364,14 @@
           });
           if (!res.ok) throw new Error(`서버 응답 오류 (HTTP ${res.status})`);
           const data = JSON.parse(await res.text());
-          if (!data.ok) throw new Error(data.error || '요청 처리에 실패했습니다.');
+          if (!data.ok) {
+            const err = new Error(data.error || '요청 처리에 실패했습니다.');
+            if (data.alreadySigned) {
+              err.alreadySigned = true;
+              err.signedAt = data.signedAt || '';
+            }
+            throw err;
+          }
           return data;
         }
 
@@ -4800,15 +5612,22 @@
             const signature = {
               strokes: rStrokes,
               aspect,
-              updatedAt: new Date().toISOString()
+              updatedAt: formatNowKst()
             };
             await callRemoteGas('submitRemoteSignature', { inputName: verifiedName, signature });
             signPanel.classList.add('hidden');
             doneCard.classList.remove('hidden');
           } catch (err) {
-            showToast(`제출 실패: ${err.message}`, 'error');
-            btnSub.disabled = false;
-            btnSub.textContent = '✓ 확인 및 서명 제출';
+            if (err && err.alreadySigned) {
+              document.getElementById('remotePadCard').classList.add('hidden');
+              document.getElementById('remoteAlreadySignedCard').classList.remove('hidden');
+              document.getElementById('remoteAlreadySignedAt').textContent = err.signedAt ? `제출 시각: ${err.signedAt}` : '';
+              showToast('이미 서명이 완료되어 중복 제출이 차단되었습니다.', 'info');
+            } else {
+              showToast(`제출 실패: ${err.message}`, 'error');
+              btnSub.disabled = false;
+              btnSub.textContent = '✓ 확인 및 서명 제출';
+            }
           }
         });
       }

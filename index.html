@@ -1242,6 +1242,12 @@
       flex-shrink: 0;
     }
 
+    .preview-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .slider-item {
       display: flex;
       flex-direction: column;
@@ -1451,6 +1457,7 @@
       .btn-label-hide-sm { display: none; }
       .sync-chip { display: none; }
       .preview-controls { grid-template-columns: repeat(2, 1fr); }
+      .preview-btn-group { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .banner-classnum, .banner-name { font-size: calc(19px * var(--font-scale)); }
       .btn-voice-call { padding: 6px 10px; font-size: 12.5px; }
       .domain-score-num { font-size: calc(21px * var(--font-scale)); }
@@ -1878,8 +1885,11 @@
     </div>
 
     <div class="settings-foot">
-      <button type="button" id="btnResetDisplaySettings" class="btn btn-light" style="font-size:12.5px;">↺ 기본값으로 복원</button>
-      <button type="button" id="btnCloseDisplaySettingsFoot" class="btn btn-primary" style="font-size:12.5px;">닫기</button>
+      <button type="button" id="btnResetDisplaySettings" class="btn btn-light" style="font-size:12px; padding:7px 10px;">↺ 기본값</button>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" id="btnSaveDisplaySettings" class="btn btn-primary hidden" style="font-size:12px; padding:7px 11px;">💾 세팅 저장</button>
+        <button type="button" id="btnCloseDisplaySettingsFoot" class="btn btn-subtle" style="font-size:12px; padding:7px 11px;">닫기</button>
+      </div>
     </div>
   </aside>
 
@@ -1927,7 +1937,10 @@
           </div>
           <input type="range" id="sliderBoldness" min="1.5" max="4.5" step="0.1" value="2.8" />
         </div>
-        <button type="button" id="btnResetPreviewOpts" class="btn btn-light" style="min-height:34px;">초기화</button>
+        <div class="preview-btn-group">
+          <button type="button" id="btnResetPreviewOpts" class="btn btn-light" style="min-height:34px;">초기화</button>
+          <button type="button" id="btnSavePreviewOpts" class="btn btn-primary hidden" style="min-height:34px;">💾 세팅 저장</button>
+        </div>
       </div>
 
       <div id="previewCanvasArea" class="preview-canvas-area">
@@ -2302,6 +2315,8 @@
         '',
         '    if (action === "getConfig") return handleGetConfig();',
         '    if (action === "saveConfig") return handleSaveConfig(req.config || {}, req.password);',
+        '    if (action === "savePdfOpts") return handleSavePdfOpts(req.pdfOpts || {});',
+        '    if (action === "saveUiPrefs") return handleSaveUiPrefs(req.uiPrefs || {});',
         '    if (action === "sendTestEmail") return handleSendTestEmail(req.email);',
         '    if (action === "createSubfolder") return handleCreateSubfolder(req.name);',
         '    if (action === "listFolders" || action === "verify_and_list_folders") return handleListFolders();',
@@ -2337,7 +2352,9 @@
         '    password: DEFAULT_INITIAL_PASSWORD,',
         '    notifyEnabled: true,',
         '    notifyEmail: "",',
-        '    publicAppUrl: ""',
+        '    publicAppUrl: "",',
+        '    pdfOpts: null,',
+        '    uiPrefs: null',
         '  };',
         '  try {',
         '    const raw = PropertiesService.getScriptProperties().getProperty(CONFIG_PROP_KEY);',
@@ -2401,7 +2418,9 @@
         '      isDefaultPassword: String(cfg.password || DEFAULT_INITIAL_PASSWORD) === DEFAULT_INITIAL_PASSWORD,',
         '      notifyEnabled: cfg.notifyEnabled !== false,',
         '      notifyEmail: cfg.notifyEmail || "",',
-        '      publicAppUrl: cfg.publicAppUrl || ""',
+        '      publicAppUrl: cfg.publicAppUrl || "",',
+        '      pdfOpts: cfg.pdfOpts || null,',
+        '      uiPrefs: cfg.uiPrefs || null',
         '    }',
         '  });',
         '}',
@@ -2439,6 +2458,37 @@
         '  persistConfig(cfg);',
         '  ensureRootFolder();',
         '  return handleGetConfig();',
+        '}',
+        '',
+        'function handleSavePdfOpts(opts) {',
+        '  const cfg = loadStoredConfig();',
+        '  const ox = Number(opts && opts.offsetX);',
+        '  const oy = Number(opts && opts.offsetY);',
+        '  const sc = Number(opts && opts.scale);',
+        '  const bd = Number(opts && opts.boldness);',
+        '  cfg.pdfOpts = {',
+        '    offsetX: isNaN(ox) ? 0 : Math.max(-60, Math.min(60, Math.round(ox))),',
+        '    offsetY: isNaN(oy) ? 0 : Math.max(-30, Math.min(30, Math.round(oy))),',
+        '    scale: isNaN(sc) ? 100 : Math.max(60, Math.min(140, Math.round(sc))),',
+        '    boldness: isNaN(bd) ? 2.8 : Math.max(1.5, Math.min(4.5, Number(bd.toFixed(1))))',
+        '  };',
+        '  persistConfig(cfg);',
+        '  return jsonRes({ ok: true, pdfOpts: cfg.pdfOpts });',
+        '}',
+        '',
+        'function handleSaveUiPrefs(prefs) {',
+        '  const cfg = loadStoredConfig();',
+        '  const sr = Number(prefs && prefs.scoreRatio);',
+        '  const fs = Number(prefs && prefs.fontScale);',
+        '  const gm = String((prefs && prefs.sigGuideMode) || "student");',
+        '  const validModes = ["student", "fixed", "box", "none"];',
+        '  cfg.uiPrefs = {',
+        '    scoreRatio: isNaN(sr) ? 40 : Math.max(35, Math.min(75, Math.round(sr))),',
+        '    fontScale: isNaN(fs) ? 150 : Math.max(80, Math.min(160, Math.round(fs))),',
+        '    sigGuideMode: validModes.indexOf(gm) >= 0 ? gm : "student"',
+        '  };',
+        '  persistConfig(cfg);',
+        '  return jsonRes({ ok: true, uiPrefs: cfg.uiPrefs });',
         '}',
         '',
         'function handleSendTestEmail(overrideEmail) {',
@@ -2923,6 +2973,34 @@
       /* =======================================================================
          3. 순수 RAM 전역 상태 (localStorage / sessionStorage / Cookie / IndexedDB 0건)
          ======================================================================= */
+      const DEFAULT_PDF_OPTS = { offsetX: 0, offsetY: 0, scale: 100, boldness: 2.8 };
+      const DEFAULT_UI_PREFS = { scoreRatio: 40, fontScale: 150, sigGuideMode: 'student' };
+
+      function sanitizePdfOpts(raw) {
+        if (!raw || typeof raw !== 'object') return { ...DEFAULT_PDF_OPTS };
+        const ox = Number(raw.offsetX);
+        const oy = Number(raw.offsetY);
+        const sc = Number(raw.scale);
+        const bd = Number(raw.boldness);
+        return {
+          offsetX: Number.isFinite(ox) ? Math.max(-60, Math.min(60, Math.round(ox))) : DEFAULT_PDF_OPTS.offsetX,
+          offsetY: Number.isFinite(oy) ? Math.max(-30, Math.min(30, Math.round(oy))) : DEFAULT_PDF_OPTS.offsetY,
+          scale: Number.isFinite(sc) ? Math.max(60, Math.min(140, Math.round(sc))) : DEFAULT_PDF_OPTS.scale,
+          boldness: Number.isFinite(bd) ? Math.max(1.5, Math.min(4.5, Number(bd.toFixed(1)))) : DEFAULT_PDF_OPTS.boldness
+        };
+      }
+
+      function sanitizeUiPrefs(raw) {
+        if (!raw || typeof raw !== 'object') return { ...DEFAULT_UI_PREFS };
+        const sr = Number(raw.scoreRatio);
+        const fs = Number(raw.fontScale);
+        return {
+          scoreRatio: Number.isFinite(sr) ? Math.max(35, Math.min(75, Math.round(sr))) : DEFAULT_UI_PREFS.scoreRatio,
+          fontScale: Number.isFinite(fs) ? Math.max(80, Math.min(160, Math.round(fs))) : DEFAULT_UI_PREFS.fontScale,
+          sigGuideMode: ['student', 'fixed', 'box', 'none'].includes(raw.sigGuideMode) ? raw.sigGuideMode : DEFAULT_UI_PREFS.sigGuideMode
+        };
+      }
+
       function createInitialState() {
         return {
           mode: 'locked',        // 'locked' | 'cloud' | 'offline'
@@ -2956,8 +3034,8 @@
           orphanedRecords: [],        // { "1/1|김연우": { banNo, name, strokes: [{ points: [{x, y}] }], aspect, updatedAt } }
           filterMode: 'all',
           searchQuery: '',
-          pdfOpts: { offsetX: 0, offsetY: 0, scale: 100, boldness: 2.8 },
-          uiPrefs: { scoreRatio: 40, fontScale: 150, sigGuideMode: 'student' },
+          pdfOpts: { ...DEFAULT_PDF_OPTS },
+          uiPrefs: { ...DEFAULT_UI_PREFS },
           lastSignedPdfBytes: null
         };
       }
@@ -3048,6 +3126,7 @@
         fontPresetBtns: Array.from(document.querySelectorAll('.font-preset-btn')),
         guideModeBtns: Array.from(document.querySelectorAll('.guide-mode-btn')),
         btnResetDisplaySettings: document.getElementById('btnResetDisplaySettings'),
+        btnSaveDisplaySettings: document.getElementById('btnSaveDisplaySettings'),
 
         // 미리보기 모달
         previewModal: document.getElementById('previewModal'),
@@ -3062,6 +3141,7 @@
         lblScale: document.getElementById('lblScale'),
         lblBoldness: document.getElementById('lblBoldness'),
         btnResetPreviewOpts: document.getElementById('btnResetPreviewOpts'),
+        btnSavePreviewOpts: document.getElementById('btnSavePreviewOpts'),
         previewCanvasArea: document.getElementById('previewCanvasArea'),
         btnUploadDrivePdf: document.getElementById('btnUploadDrivePdf'),
         btnLocalDownloadPdf: document.getElementById('btnLocalDownloadPdf'),
@@ -4680,8 +4760,10 @@
         els.sliderOffsetY.value = String(state.pdfOpts.offsetY);
         els.sliderScale.value = String(state.pdfOpts.scale);
         els.sliderBoldness.value = String(state.pdfOpts.boldness);
-        els.lblOffsetX.textContent = `${state.pdfOpts.offsetX} pt`;
-        els.lblOffsetY.textContent = `${state.pdfOpts.offsetY} pt`;
+        const signX = state.pdfOpts.offsetX > 0 ? '+' : '';
+        const signY = state.pdfOpts.offsetY > 0 ? '+' : '';
+        els.lblOffsetX.textContent = `${signX}${state.pdfOpts.offsetX} pt`;
+        els.lblOffsetY.textContent = `${signY}${state.pdfOpts.offsetY} pt`;
         els.lblScale.textContent = `${state.pdfOpts.scale}%`;
         els.lblBoldness.textContent = `${state.pdfOpts.boldness.toFixed(1)}x`;
       }
@@ -4833,6 +4915,7 @@
       // 우측 화면 표시 설정 슬라이드-오버 패널
       function openDisplaySettings() {
         applyUiPrefs();
+        els.btnSaveDisplaySettings.classList.toggle('hidden', state.mode !== 'cloud');
         els.displayDrawerBackdrop.classList.add('open');
         els.displaySettingsDrawer.classList.add('open');
       }
@@ -4879,9 +4962,32 @@
       });
 
       els.btnResetDisplaySettings.addEventListener('click', () => {
-        state.uiPrefs = { scoreRatio: 40, fontScale: 150, sigGuideMode: 'student' };
+        state.uiPrefs = { ...DEFAULT_UI_PREFS };
         applyUiPrefs();
         showToast('화면 설정이 기본값(40:60 / 150% / 학생 이름)으로 복원되었습니다.', 'info');
+      });
+
+      els.btnSaveDisplaySettings.addEventListener('click', async () => {
+        if (state.mode !== 'cloud') return;
+        const cleanPrefs = sanitizeUiPrefs(state.uiPrefs);
+        state.uiPrefs = cleanPrefs;
+        const btn = els.btnSaveDisplaySettings;
+        btn.disabled = true;
+        btn.textContent = '⏳ 저장 중...';
+        try {
+          const res = await callGasApi('saveUiPrefs', { uiPrefs: cleanPrefs });
+          if (res && res.uiPrefs) {
+            state.serverConfig.uiPrefs = res.uiPrefs;
+            state.uiPrefs = sanitizeUiPrefs(res.uiPrefs);
+            applyUiPrefs();
+          }
+          showToast(`💾 화면 세팅이 구글 서버에 저장되었습니다! (${cleanPrefs.scoreRatio}:${100 - cleanPrefs.scoreRatio} · ${cleanPrefs.fontScale}%)`, 'success');
+        } catch (err) {
+          showToast(`화면 세팅 저장 실패: ${err.message} (최신 Code.gs 재배포 필요)`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '💾 세팅 저장';
+        }
       });
 
       els.rosterSearchInput.addEventListener('input', (e) => {
@@ -4901,6 +5007,7 @@
       els.btnOpenPreview.addEventListener('click', () => {
         syncPreviewSlidersUI();
         els.btnUploadDrivePdf.classList.toggle('hidden', state.mode !== 'cloud');
+        els.btnSavePreviewOpts.classList.toggle('hidden', state.mode !== 'cloud');
         els.previewModal.classList.remove('hidden');
         renderPdfPreview();
       });
@@ -4926,8 +5033,35 @@
         schedulePreviewUpdate();
       });
       els.btnResetPreviewOpts.addEventListener('click', () => {
-        state.pdfOpts = { offsetX: 0, offsetY: 0, scale: 100, boldness: 2.8 };
+        state.pdfOpts = { ...DEFAULT_PDF_OPTS };
         schedulePreviewUpdate();
+        showToast('PDF 서명 위치가 기본값(0pt, 0pt, 100%, 2.8x)으로 초기화되었습니다.', 'info');
+      });
+
+      els.btnSavePreviewOpts.addEventListener('click', async () => {
+        if (state.mode !== 'cloud') return;
+        const cleanOpts = sanitizePdfOpts(state.pdfOpts);
+        state.pdfOpts = cleanOpts;
+        const signX = cleanOpts.offsetX > 0 ? '+' : '';
+        const signY = cleanOpts.offsetY > 0 ? '+' : '';
+        const summary = `X ${signX}${cleanOpts.offsetX}pt · Y ${signY}${cleanOpts.offsetY}pt · ${cleanOpts.scale}% · ${cleanOpts.boldness.toFixed(1)}x`;
+
+        const btn = els.btnSavePreviewOpts;
+        btn.disabled = true;
+        btn.textContent = '⏳ 저장 중...';
+        try {
+          const res = await callGasApi('savePdfOpts', { pdfOpts: cleanOpts });
+          if (res && res.pdfOpts) {
+            state.serverConfig.pdfOpts = res.pdfOpts;
+            state.pdfOpts = sanitizePdfOpts(res.pdfOpts);
+          }
+          showToast(`💾 PDF 세팅값이 구글 서버에 저장되었습니다! (${summary})`, 'success');
+        } catch (err) {
+          showToast(`세팅 저장 실패: ${err.message} (최신 Code.gs 재배포 필요)`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '💾 세팅 저장';
+        }
       });
 
       // 기본 저장: 구글 드라이브 _서명완료_PDF 폴더로 바로 업로드 (기기 잔존 파일 0건)
@@ -5014,6 +5148,13 @@
       function applyServerConfigToState(cfg) {
         if (!cfg) return;
         state.serverConfig = { ...state.serverConfig, ...cfg };
+        if (cfg.pdfOpts && typeof cfg.pdfOpts === 'object') {
+          state.pdfOpts = sanitizePdfOpts(cfg.pdfOpts);
+        }
+        if (cfg.uiPrefs && typeof cfg.uiPrefs === 'object') {
+          state.uiPrefs = sanitizeUiPrefs(cfg.uiPrefs);
+          applyUiPrefs();
+        }
       }
 
       async function loadServerConfig(silent = false) {

@@ -1595,7 +1595,7 @@
       </div>
 
       <div class="security-pill">
-        🛡️ <strong>무흔적 보안 · 무수정 GAS 적용:</strong> 비밀번호·PDF·학생 점수·서명은 기기 저장소에 일절 남지 않으며 탭 종료 시 즉시 삭제됩니다. <code>Code.gs</code> 수정 없이 배포한 URL과 비밀번호로 연결하세요.
+        🛡️ <strong>성적 무흔적 보안 · 무수정 GAS 적용:</strong> PDF·학생 점수·서명은 기기 저장소에 일절 남지 않으며 탭 종료 시 즉시 삭제됩니다. 아래 <strong>접속 정보 기억하기</strong>는 개인 기기에서만 체크하고, 공용 기기에서는 사용 후 <strong>🔒 종료·초기화</strong>를 눌러주세요.
       </div>
 
       <form id="loginForm" style="display:flex; flex-direction:column; gap:12px;">
@@ -1608,6 +1608,11 @@
           <label for="passwordInput" class="form-label">접속 비밀번호</label>
           <input type="password" id="passwordInput" class="form-input" placeholder="교사용 비밀번호 입력" autocomplete="off" required />
         </div>
+
+        <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:#475569; cursor:pointer;">
+          <input type="checkbox" id="chkRememberLogin" />
+          <span>이 기기 브라우저에 접속 정보 기억하기 (다음부터 자동 연결)</span>
+        </label>
 
         <div id="loginErrorBox" class="lock-error hidden"></div>
 
@@ -2257,6 +2262,7 @@
          ======================================================================= */
       const DEFAULT_GAS_URL = ''; // 선택 사항: 개인 전용 배포 시 발급받은 GAS /exec URL을 여기에 입력
       const PUBLIC_APP_URL = ''; // 선택 사항: GitHub Pages 등 배포된 https:// 주소 (비워두면 현재 접속 주소 자동 사용)
+      const AUTH_CACHE_KEY = 'perf_esign_auth_v1'; // 접속 정보 기억하기 체크 시에만 URL/비밀번호 저장 (성적·PDF·서명 미저장)
 
       /* =======================================================================
          1. Google Apps Script (Code.gs) 전체 코드 템플릿
@@ -3054,6 +3060,7 @@
         loginForm: document.getElementById('loginForm'),
         gasUrlInput: document.getElementById('gasUrlInput'),
         passwordInput: document.getElementById('passwordInput'),
+        chkRememberLogin: document.getElementById('chkRememberLogin'),
         loginErrorBox: document.getElementById('loginErrorBox'),
         btnLoginSubmit: document.getElementById('btnLoginSubmit'),
         btnOpenGasGuide: document.getElementById('btnOpenGasGuide'),
@@ -4782,8 +4789,10 @@
         clearCanvas();
         state = createInitialState();
 
+        try { localStorage.removeItem(AUTH_CACHE_KEY); } catch (_) {}
         els.passwordInput.value = '';
         els.gasUrlInput.value = DEFAULT_GAS_URL || '';
+        if (els.chkRememberLogin) els.chkRememberLogin.checked = false;
         els.loginErrorBox.classList.add('hidden');
         els.folderSelect.innerHTML = '<option value="">학기 폴더 선택...</option>';
         els.pdfSelect.innerHTML = '<option value="">반 PDF 선택...</option>';
@@ -4802,21 +4811,20 @@
 
         els.appShell.classList.add('hidden');
         els.lockScreen.classList.remove('hidden');
-        showToast('기기의 모든 작업 데이터가 메모리에서 완전히 삭제되었습니다.', 'info');
+        showToast('기기의 모든 작업 데이터와 저장된 접속 정보가 완전히 삭제되었습니다.', 'info');
       }
 
       /* =======================================================================
          16. 이벤트 바인딩
          ======================================================================= */
-      els.loginForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const url = els.gasUrlInput.value.trim();
-        const pw = els.passwordInput.value.trim();
+      async function attemptCloudLogin(url, pw, silent = false) {
         if (!url || !pw) return;
 
-        els.loginErrorBox.classList.add('hidden');
-        els.btnLoginSubmit.disabled = true;
-        els.btnLoginSubmit.textContent = '⏳ 구글 드라이브 연결 중...';
+        if (!silent) {
+          els.loginErrorBox.classList.add('hidden');
+          els.btnLoginSubmit.disabled = true;
+          els.btnLoginSubmit.textContent = '⏳ 구글 드라이브 연결 중...';
+        }
 
         try {
           state.gasUrl = url;
@@ -4826,6 +4834,12 @@
           const cfg = await loadServerConfig(true);
           await loadFoldersFromDrive();
 
+          if (els.chkRememberLogin && els.chkRememberLogin.checked) {
+            try { localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify({ url, pw })); } catch (_) {}
+          } else {
+            try { localStorage.removeItem(AUTH_CACHE_KEY); } catch (_) {}
+          }
+
           els.lockScreen.classList.add('hidden');
           els.appShell.classList.remove('hidden');
           els.cloudSelectors.classList.remove('hidden');
@@ -4833,18 +4847,31 @@
           els.btnOpenUnifiedSettings.classList.remove('hidden');
           if (cfg && cfg.isDefaultPassword) {
             showToast('⚠️ 초기 비밀번호(1234)를 사용 중입니다. [⚙️ 통합 설정]에서 비밀번호를 변경해 주세요.', 'info');
-          } else {
+          } else if (!silent) {
             showToast('구글 드라이브에 안전하게 연결되었습니다.', 'success');
           }
         } catch (err) {
           state.password = '';
           state.mode = 'locked';
-          els.loginErrorBox.textContent = `연결 실패: ${err.message}`;
-          els.loginErrorBox.classList.remove('hidden');
+          if (!silent) {
+            els.loginErrorBox.textContent = `연결 실패: ${err.message}`;
+            els.loginErrorBox.classList.remove('hidden');
+          } else {
+            els.passwordInput.value = '';
+            els.loginErrorBox.textContent = `자동 연결 실패 (${err.message}). 비밀번호를 다시 확인해 주세요.`;
+            els.loginErrorBox.classList.remove('hidden');
+          }
         } finally {
-          els.btnLoginSubmit.disabled = false;
-          els.btnLoginSubmit.innerHTML = '<span>☁️ 구글 드라이브 연결 및 시작</span>';
+          if (!silent) {
+            els.btnLoginSubmit.disabled = false;
+            els.btnLoginSubmit.innerHTML = '<span>☁️ 구글 드라이브 연결 및 시작</span>';
+          }
         }
+      }
+
+      els.loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        attemptCloudLogin(els.gasUrlInput.value.trim(), els.passwordInput.value.trim(), false);
       });
 
       els.offlinePdfInput.addEventListener('change', (e) => {
@@ -5115,7 +5142,7 @@
       els.btnLogoutWipe.addEventListener('click', () => {
         openConfirm(
           '종료 및 기기 데이터 완전 초기화',
-          '현재 태블릿 메모리에 올라온 PDF, 학생 명단, 비밀번호를 즉시 삭제하고 잠금 화면으로 돌아갑니다. 계속하시겠습니까?',
+          '현재 기기 메모리에 올라온 PDF, 학생 명단, 비밀번호와 저장된 자동 접속 정보(기억하기)를 모두 즉시 삭제하고 잠금 화면으로 돌아갑니다. 계속하시겠습니까?',
           wipeMemoryAndLock
         );
       });
@@ -5268,7 +5295,12 @@
           });
           if (res && res.config) {
             applyServerConfigToState(res.config);
-            if (newPw) state.password = newPw;
+            if (newPw) {
+              state.password = newPw;
+              if (els.chkRememberLogin && els.chkRememberLogin.checked) {
+                try { localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify({ url: state.gasUrl, pw: newPw })); } catch (_) {}
+              }
+            }
           }
           closeUnifiedModal();
           showToast('✅ 모든 설정이 구글 서버에 저장되어 즉시 반영되었습니다!', 'success');
@@ -5783,6 +5815,17 @@
 
       // 초기 화면 표시 설정(CSS 변수 및 서명 가이드) 적용
       applyUiPrefs();
+
+      // 접속 정보 기억하기 체크된 기기에서 자동 연결
+      try {
+        const cached = JSON.parse(localStorage.getItem(AUTH_CACHE_KEY) || 'null');
+        if (cached && cached.url && cached.pw) {
+          els.gasUrlInput.value = cached.url;
+          els.passwordInput.value = cached.pw;
+          if (els.chkRememberLogin) els.chkRememberLogin.checked = true;
+          attemptCloudLogin(cached.url, cached.pw, true);
+        }
+      } catch (_) {}
     })();
   </script>
 </body>

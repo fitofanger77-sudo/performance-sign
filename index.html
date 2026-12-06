@@ -4422,6 +4422,32 @@
       /* =======================================================================
          12. 서명 저장 및 삭제 (구글 드라이브 실시간 동기화)
          ======================================================================= */
+let bgSyncQueue = Promise.resolve();
+      let pendingBgSyncCount = 0;
+
+      function enqueueCloudSignatureSave(payload) {
+        pendingBgSyncCount++;
+        setSyncBadge('syncing', `⏳ 드라이브 저장 중 (${pendingBgSyncCount})...`);
+
+        bgSyncQueue = bgSyncQueue
+          .then(() => callGasApi('saveSignature', payload))
+          .then(() => {
+            pendingBgSyncCount = Math.max(0, pendingBgSyncCount - 1);
+            if (pendingBgSyncCount === 0) {
+              setSyncBadge('ok', '☁️ 동기화됨');
+            } else {
+              setSyncBadge('syncing', `⏳ 드라이브 저장 중 (${pendingBgSyncCount})...`);
+            }
+          })
+          .catch((err) => {
+            pendingBgSyncCount = Math.max(0, pendingBgSyncCount - 1);
+            setSyncBadge('error', '⚠️ 동기화 실패');
+            showToast(`드라이브 저장 실패: ${err.message}`, 'error');
+          });
+
+        return bgSyncQueue;
+      }
+
       async function saveCurrentSignature(moveNext) {
         const st = state.students[state.currentIndex];
         if (!st) return;
@@ -4448,35 +4474,28 @@
           return;
         }
 
+        // 1) 로컬 메모리 상태 즉시 반영 및 화면 즉시 전환 (네트워크 대기 없음)
         state.signatures[key] = sigPayload;
         updateRosterProgressUI();
 
-        if (state.mode === 'cloud') {
-          setSyncBadge('syncing', '⏳ 드라이브 저장 중...');
-          try {
-            await callGasApi('saveSignature', {
-              folderId: state.selectedFolderId,
-              fileId: state.selectedFileId,
-              pdfFileName: state.pdfFileName,
-              studentKey: key,
-              signature: sigPayload
-            });
-            setSyncBadge('ok', '☁️ 동기화됨');
-            showToast(`${st.banNo} ${st.name} 서명이 구글 드라이브에 저장되었습니다.`, 'success');
-          } catch (err) {
-            setSyncBadge('error', '⚠️ 동기화 실패');
-            showToast(`드라이브 저장 실패: ${err.message}`, 'error');
-            return;
-          }
-        } else {
-          showToast(`${st.banNo} ${st.name} 서명이 저장되었습니다. (오프라인 모드)`, 'success');
-        }
-
-        // 다음 학생 이동 시 절대 자동 음성 호출하지 않음!
         if (moveNext && state.currentIndex < state.students.length - 1) {
           selectStudent(state.currentIndex + 1);
         } else {
           selectStudent(state.currentIndex);
+        }
+
+        // 2) 클라우드 모드일 때 백그라운드 큐로 저장
+        if (state.mode === 'cloud') {
+          enqueueCloudSignatureSave({
+            folderId: state.selectedFolderId,
+            fileId: state.selectedFileId,
+            pdfFileName: state.pdfFileName,
+            studentKey: key,
+            signature: sigPayload
+          });
+          showToast(`${st.banNo} ${st.name} 서명 반영 (드라이브 동기화 중)`, 'success');
+        } else {
+          showToast(`${st.banNo} ${st.name} 서명이 저장되었습니다. (오프라인 모드)`, 'success');
         }
       }
 

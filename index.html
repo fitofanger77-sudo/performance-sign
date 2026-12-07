@@ -580,6 +580,79 @@
       gap: 4px;
     }
 
+    .domain-card.score-changed {
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 58%);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+    }
+
+    .diff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: calc(10.5px * var(--font-scale));
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .diff-prev-score {
+      font-size: calc(12.5px * var(--font-scale));
+      font-weight: 800;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 7px;
+      padding: 2px 7px;
+      margin-right: auto;
+      white-space: nowrap;
+    }
+
+    .diff-prev-score s {
+      opacity: 0.8;
+      margin-right: 2px;
+    }
+
+    .total-bar.score-changed {
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+
+    .total-bar-score-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .total-prev-badge {
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 8px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    .status-chip.resign {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(254, 202, 202, 0.55);
+    }
+
+    .status-chip.modified {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
     .domain-card-top {
       display: flex;
       align-items: flex-start;
@@ -895,8 +968,14 @@
 
     .filter-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .filter-btn.has-diff:not(.active) {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #f59e0b;
     }
 
     .filter-btn {
@@ -985,6 +1064,9 @@
 
     .mini-badge.signed { background: var(--success-soft); color: var(--success); border: 1px solid #a7f3d0; }
     .mini-badge.pending { background: #f1f5f9; color: #64748b; }
+    .mini-badge.resign { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .mini-badge.modified { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
+    .mini-badge.added { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
 
     .roster-mini-btn {
       border: 1px solid var(--border-strong);
@@ -1365,6 +1447,81 @@
       gap: 6px;
       flex-wrap: wrap;
     }
+    .score-diff-bar {
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #fffbeb 0%, #fef2f2 100%);
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      border-radius: 13px;
+      padding: 8px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .score-diff-bar.has-resign {
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .diff-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1.5px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .diff-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .diff-table tr:hover td {
+      background: #f8fafc;
+    }
+    .diff-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .diff-detail-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .diff-old-val {
+      color: #64748b;
+      text-decoration: line-through;
+    }
+    .diff-new-val {
+      color: #dc2626;
+      font-weight: 900;
+    }
+    .remote-score-item.score-changed {
+      border: 2px solid #f59e0b;
+      background: #fffbeb;
+    }
+    .remote-diff-notice {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
 
     /* GAS 가이드 코드 블록 */
     .guide-steps {
@@ -1738,6 +1895,7 @@
             <button type="button" id="btnCopyRemoteLink" class="btn btn-remote-link hidden" title="해당 학생만 접속 가능한 개별 성적확인·원격 서명 링크 복사">
               🔗 링크 복사
             </button>
+            <span id="stDiffChip" class="status-chip modified hidden">🔄 점수 수정됨</span>
             <span id="stSignBadge" class="status-chip pending">서명 대기 중</span>
             <span id="cloudSyncBadge" class="sync-chip">☁️ 동기화됨</span>
           </div>
@@ -1749,18 +1907,29 @@
           <div id="orphanRecoveryActions" class="orphan-recovery-actions"></div>
         </div>
 
+        <div id="scoreDiffBar" class="score-diff-bar hidden">
+          <span id="scoreDiffSummary">🔄 이전 파일 대비 점수 수정이 감지되었습니다.</span>
+          <div class="orphan-recovery-actions">
+            <button type="button" id="btnOpenDiffModal" class="btn btn-light" style="min-height:30px; padding:4px 11px; font-size:12px;">📋 변경 내역 보기</button>
+            <button type="button" id="btnAckScoreDiff" class="btn btn-primary" style="min-height:30px; padding:4px 11px; font-size:12px;">✓ 기준 갱신</button>
+          </div>
+        </div>
+
         <div class="workspace-split">
           <div class="score-section">
             <!-- 2) 수행평가 영역별 점수 카드 그리드 -->
             <div id="domainGrid" class="domain-grid"></div>
 
             <!-- 3) 수행평가 합계 다크 바 -->
-            <div class="total-bar">
+            <div id="totalBar" class="total-bar">
               <div class="total-bar-left">
                 <div class="total-bar-title">수행평가 합계</div>
-                <div class="total-bar-sub">본인의 영역별 점수와 합계를 확인한 뒤 아래 서명란에 정자로 서명해 주세요.</div>
+                <div id="totalBarSub" class="total-bar-sub">본인의 영역별 점수와 합계를 확인한 뒤 아래 서명란에 정자로 서명해 주세요.</div>
               </div>
-              <div id="stTotalScore" class="total-bar-score tabular-nums">-</div>
+              <div class="total-bar-score-wrap">
+                <span id="stTotalPrevBadge" class="total-prev-badge tabular-nums hidden"></span>
+                <div id="stTotalScore" class="total-bar-score tabular-nums">-</div>
+              </div>
             </div>
           </div>
 
@@ -1822,6 +1991,7 @@
         <button type="button" class="filter-btn active" data-filter="all">전체</button>
         <button type="button" class="filter-btn" data-filter="unsigned">미서명</button>
         <button type="button" class="filter-btn" data-filter="signed">완료</button>
+        <button type="button" class="filter-btn" data-filter="modified" id="btnFilterModified">수정됨</button>
       </div>
     </div>
 
@@ -2118,6 +2288,29 @@
   </div>
 
   <!-- =========================================================================
+       5-4. 모달: 이전 파일 대비 점수 수정 내역 상세 보기
+       ========================================================================= -->
+  <div id="scoreDiffModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scoreDiffModalTitle">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-head">
+        <div>
+          <div id="scoreDiffModalTitle" class="modal-title">🔄 점수 수정 내역 확인</div>
+          <div id="scoreDiffModalSub" style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">이전 기준 파일(또는 학생 서명 당시 점수)과 현재 일람표의 차이입니다.</div>
+        </div>
+        <button type="button" id="btnCloseScoreDiffModal" class="modal-close" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body" id="scoreDiffModalBody" style="gap:12px;"></div>
+      <div class="modal-foot">
+        <span style="font-size:12px; color:#64748b;">이미 서명한 학생은 수정된 점수로 다시 서명을 받으면 재서명 표시가 해제됩니다.</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btnAckScoreDiffInModal" class="btn btn-light">✓ 현재 점수로 기준 갱신</button>
+          <button type="button" id="btnCloseScoreDiffModalFoot" class="btn btn-primary">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        6. 모달 3: 커스텀 확인 다이얼로그 (alert / confirm 대체)
        ========================================================================= -->
   <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
@@ -2201,6 +2394,7 @@
           <strong id="remoteStudentIdentity" style="font-size:22px;">-</strong>
         </div>
 
+        <div id="remoteDiffNotice" class="remote-diff-notice hidden"></div>
         <div class="remote-card">
           <div style="font-size:14px; font-weight:800; color:#1e293b;">📋 영역별 수행평가 점수</div>
           <div id="remoteDomainsList" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -2282,6 +2476,7 @@
         'const DEFAULT_INITIAL_PASSWORD = "1234";',
         'const CONFIG_PROP_KEY = "PERF_ESIGN_CONFIG_V1";',
         'const SIG_FILE_NAME = "_서명데이터.json";',
+        'const SNAPSHOT_FILE_NAME = "_점수스냅샷.json";',
         'const TOKEN_FILE_NAME = "_원격서명토큰.json";',
         'const OUTPUT_FOLDER_NAME = "_서명완료_PDF";',
         'const TOKEN_EXPIRE_DAYS = 7;',
@@ -2328,6 +2523,7 @@
         '    if (action === "listFolders" || action === "verify_and_list_folders") return handleListFolders();',
         '    if (action === "listPdfs" || action === "list_pdfs") return handleListPdfs(req.folderId);',
         '    if (action === "loadPdfAndSignatures" || action === "load_pdf_and_sigs") return handleLoadPdfAndSignatures(req.folderId, req.fileId);',
+        '    if (action === "saveScoreSnapshot") return handleSaveScoreSnapshot(req.folderId, req.fileId, req.pdfFileName, req.snapshot);',
         '    if (action === "renamePdf") return handleRenamePdf(req.folderId, req.fileId, req.newName);',
         '    if (action === "recoverOrphanedSignatures") return handleRecoverOrphanedSignatures(req.folderId, req.fileId, req.sourceKey);',
         '    if (action === "saveSignature" || action === "save_signature") {',
@@ -2616,6 +2812,50 @@
         '  return jsonRes({ ok: true, pdfs: pdfs });',
         '}',
         '',
+        'function findSnapshotEntry(allSnaps, fileId, fileName) {',
+        '  if (!allSnaps || typeof allSnaps !== "object") return null;',
+        '  if (fileId && allSnaps[fileId]) return allSnaps[fileId];',
+        '  if (fileName && allSnaps[fileName]) return allSnaps[fileName];',
+        '  if (fileName) {',
+        '    const keys = Object.keys(allSnaps);',
+        '    for (let i = 0; i < keys.length; i++) {',
+        '      const entry = allSnaps[keys[i]];',
+        '      if (entry && entry.fileName === fileName) return entry;',
+        '    }',
+        '  }',
+        '  return null;',
+        '}',
+        '',
+        'function handleSaveScoreSnapshot(folderId, fileId, pdfFileName, snapshot) {',
+        '  const lock = LockService.getScriptLock();',
+        '  if (!lock.tryLock(15000)) return jsonRes({ ok: false, error: "다른 기기에서 작업 중입니다." });',
+        '  try {',
+        '    const kstNow = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");',
+        '    const folder = DriveApp.getFolderById(folderId);',
+        '    const allSnaps = readJsonFile(folder, SNAPSHOT_FILE_NAME);',
+        '    const targetKey = fileId || pdfFileName;',
+        '    if (pdfFileName) {',
+        '      Object.keys(allSnaps).forEach(function (k) {',
+        '        if (k !== targetKey && (k === pdfFileName || (allSnaps[k] && allSnaps[k].fileName === pdfFileName))) {',
+        '          delete allSnaps[k];',
+        '        }',
+        '      });',
+        '    }',
+        '    const saved = {',
+        '      fileId: fileId || "",',
+        '      fileName: pdfFileName || "",',
+        '      updatedAt: kstNow,',
+        '      domains: (snapshot && Array.isArray(snapshot.domains)) ? snapshot.domains : [],',
+        '      students: (snapshot && snapshot.students && typeof snapshot.students === "object") ? snapshot.students : {}',
+        '    };',
+        '    allSnaps[targetKey] = saved;',
+        '    writeJsonFile(folder, SNAPSHOT_FILE_NAME, allSnaps);',
+        '    return jsonRes({ ok: true, scoreSnapshot: saved });',
+        '  } finally {',
+        '    lock.releaseLock();',
+        '  }',
+        '}',
+        '',
         'function handleLoadPdfAndSignatures(folderId, fileId) {',
         '  const folder = DriveApp.getFolderById(folderId);',
         '  const file = DriveApp.getFileById(fileId);',
@@ -2627,9 +2867,11 @@
         '  }',
         '  const signatures = getSigBucket(allSigs, fileId, fileName);',
         '  const orphanedRecords = findOrphanedSignatureKeys(folder, allSigs);',
+        '  const allSnaps = readJsonFile(folder, SNAPSHOT_FILE_NAME);',
+        '  const scoreSnapshot = findSnapshotEntry(allSnaps, fileId, fileName);',
         '  return jsonRes({',
         '    ok: true, fileId: fileId, fileName: fileName, pdfBase64: pdfBase64,',
-        '    signatures: signatures, orphanedRecords: orphanedRecords',
+        '    signatures: signatures, orphanedRecords: orphanedRecords, scoreSnapshot: scoreSnapshot',
         '  });',
         '}',
         '',
@@ -2648,6 +2890,15 @@
         '      writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
         '    }',
         '    file.setName(clean);',
+        '    const allSnaps = readJsonFile(folder, SNAPSHOT_FILE_NAME);',
+        '    const snapEntry = findSnapshotEntry(allSnaps, fileId, oldName);',
+        '    if (snapEntry) {',
+        '      snapEntry.fileId = fileId;',
+        '      snapEntry.fileName = clean;',
+        '      allSnaps[fileId] = snapEntry;',
+        '      if (oldName !== fileId && allSnaps[oldName]) delete allSnaps[oldName];',
+        '      writeJsonFile(folder, SNAPSHOT_FILE_NAME, allSnaps);',
+        '    }',
         '    const root = ensureRootFolder();',
         '    const tokens = readJsonFile(root, TOKEN_FILE_NAME);',
         '    let tChanged = false;',
@@ -2695,11 +2946,23 @@
         '    });',
         '    if (tChanged) writeJsonFile(root, TOKEN_FILE_NAME, tokens);',
         '',
+        '    const allSnaps = readJsonFile(folder, SNAPSHOT_FILE_NAME);',
+        '    let migratedSnap = findSnapshotEntry(allSnaps, fileId, fileName);',
+        '    if (allSnaps[sourceKey]) {',
+        '      migratedSnap = allSnaps[sourceKey];',
+        '      migratedSnap.fileId = fileId;',
+        '      migratedSnap.fileName = fileName;',
+        '      allSnaps[fileId] = migratedSnap;',
+        '      if (sourceKey !== fileId) delete allSnaps[sourceKey];',
+        '      writeJsonFile(folder, SNAPSHOT_FILE_NAME, allSnaps);',
+        '    }',
+        '',
         '    return jsonRes({',
         '      ok: true,',
         '      signatures: merged,',
         '      recoveredCount: Object.keys(oldBucket).length,',
-        '      orphanedRecords: findOrphanedSignatureKeys(folder, allSigs)',
+        '      orphanedRecords: findOrphanedSignatureKeys(folder, allSigs),',
+        '      scoreSnapshot: migratedSnap || null',
         '    });',
         '  } finally { lock.releaseLock(); }',
         '}',
@@ -2815,6 +3078,8 @@
         '      docSummary: req.docSummary || "",',
         '      domains: req.domains || [],',
         '      total: req.total || "-",',
+        '      scoreDiff: req.scoreDiff || null,',
+        '      allowResign: Boolean(req.allowResign),',
         '      createdAt: new Date().toISOString(),',
         '      expiresAt: expiresAt,',
         '      signedAt: null',
@@ -2863,7 +3128,8 @@
         '  const allSigs = readJsonFile(folder, SIG_FILE_NAME);',
         '  const bucket = getSigBucket(allSigs, rec.fileId, rec.pdfFileName);',
         '  const savedSig = bucket[rec.studentKey];',
-        '  const alreadySigned = Boolean(savedSig);',
+        '  const canResignForDiff = Boolean(rec.allowResign && !rec.signedAt);',
+        '  const alreadySigned = Boolean(savedSig) && !canResignForDiff;',
         '  const kstSignedAt = formatKstDateTime(rec.signedAt || (savedSig && savedSig.updatedAt ? savedSig.updatedAt : ""));',
         '  return jsonRes({',
         '    ok: true,',
@@ -2872,6 +3138,8 @@
         '    docSummary: rec.docSummary,',
         '    domains: rec.domains,',
         '    total: rec.total,',
+        '    scoreDiff: rec.scoreDiff || null,',
+        '    isScoreModified: Boolean(rec.scoreDiff || rec.allowResign),',
         '    alreadySigned: alreadySigned,',
         '    signedAt: kstSignedAt',
         '  });',
@@ -2904,10 +3172,11 @@
         '    if (rec.fileId) migrateSigKeyToFileId(allSigs, rec.fileId, rec.pdfFileName);',
         '    if (!allSigs[targetKey]) allSigs[targetKey] = {};',
         '',
-        '    // 서버 덮어쓰기 차단: 이미 등록된 서명이 있으면 덮어쓰지 않고 즉시 차단',
+        '    // 서버 덮어쓰기 차단: 이미 등록된 서명이 있으면 차단 (단, 점수 수정으로 교사가 재서명 링크를 발급한 경우 1회 재서명 허용)',
         '    const bucket = getSigBucket(allSigs, rec.fileId, rec.pdfFileName);',
         '    const existingSig = bucket[rec.studentKey];',
-        '    if (existingSig) {',
+        '    const canResignForDiff = Boolean(rec.allowResign && !rec.signedAt);',
+        '    if (existingSig && !canResignForDiff) {',
         '      const existingTime = formatKstDateTime(existingSig.updatedAt || rec.signedAt);',
         '      return jsonRes({',
         '        ok: false,',
@@ -2923,6 +3192,11 @@
         '      name: rec.name,',
         '      strokes: signature.strokes || [],',
         '      aspect: signature.aspect || 2.2,',
+        '      signedScores: {',
+        '        domains: (rec.domains || []).map(function (d) { return d && d.name ? d.name : ""; }),',
+        '        scores: (rec.domains || []).map(function (d) { return d && d.score ? String(d.score) : "-"; }),',
+        '        total: String(rec.total || "-")',
+        '      },',
         '      updatedAt: kstNow',
         '    };',
         '    writeJsonFile(folder, SIG_FILE_NAME, allSigs);',
@@ -3037,7 +3311,11 @@
           },
           currentIndex: 0,
           signatures: {},
-          orphanedRecords: [],        // { "1/1|김연우": { banNo, name, strokes: [{ points: [{x, y}] }], aspect, updatedAt } }
+          orphanedRecords: [],        // { "1/1|김연우": { banNo, name, strokes: [{ points: [{x, y}] }], aspect, updatedAt, signedScores } }
+          prevScoreSnapshot: null,    // 구글 드라이브 _점수스냅샷.json 기준 스냅샷 (이전 파일과 비교용)
+          offlinePrevSnapshot: null,  // 오프라인 테스트 모드 직전 PDF 스냅샷 (순수 RAM)
+          scoreDiffs: {},             // { studentKey: { type, needsReSign, reSigned, fileChanged, domainChanges, totalChange } }
+          removedStudents: [],        // 이전 스냅샷에는 있었으나 새 PDF에서 사라진 학생
           filterMode: 'all',
           searchQuery: '',
           pdfOpts: { ...DEFAULT_PDF_OPTS },
@@ -3093,12 +3371,27 @@
         stName: document.getElementById('stName'),
         stDocSubtitle: document.getElementById('stDocSubtitle'),
         btnManualVoiceCall: document.getElementById('btnManualVoiceCall'),
+        stDiffChip: document.getElementById('stDiffChip'),
         stSignBadge: document.getElementById('stSignBadge'),
         cloudSyncBadge: document.getElementById('cloudSyncBadge'),
         domainGrid: document.getElementById('domainGrid'),
+        totalBar: document.getElementById('totalBar'),
+        totalBarSub: document.getElementById('totalBarSub'),
+        stTotalPrevBadge: document.getElementById('stTotalPrevBadge'),
         stTotalScore: document.getElementById('stTotalScore'),
         orphanRecoveryBar: document.getElementById('orphanRecoveryBar'),
         orphanRecoveryActions: document.getElementById('orphanRecoveryActions'),
+        scoreDiffBar: document.getElementById('scoreDiffBar'),
+        scoreDiffSummary: document.getElementById('scoreDiffSummary'),
+        btnOpenDiffModal: document.getElementById('btnOpenDiffModal'),
+        btnAckScoreDiff: document.getElementById('btnAckScoreDiff'),
+        btnFilterModified: document.getElementById('btnFilterModified'),
+        scoreDiffModal: document.getElementById('scoreDiffModal'),
+        scoreDiffModalSub: document.getElementById('scoreDiffModalSub'),
+        scoreDiffModalBody: document.getElementById('scoreDiffModalBody'),
+        btnCloseScoreDiffModal: document.getElementById('btnCloseScoreDiffModal'),
+        btnCloseScoreDiffModalFoot: document.getElementById('btnCloseScoreDiffModalFoot'),
+        btnAckScoreDiffInModal: document.getElementById('btnAckScoreDiffInModal'),
 
         btnResetCurrentSig: document.getElementById('btnResetCurrentSig'),
         canvasWrapper: document.getElementById('canvasWrapper'),
@@ -3891,6 +4184,7 @@
       let strokes = [];           // [ { points: [ { x: 0..1, y: 0..1 }, ... ] }, ... ]
       let currentStroke = null;
       let loadedLegacyImg = null;
+      let hasNewDrawing = false;  // 이번 화면에서 실제로 새로 그렸는지 여부 (점수 수정 재서명 검증용)
 
       /** 기존 저장본([ [x, y] ])과 신규 저장본({ points: [{x, y}] })을 통일 포맷으로 정규화 */
       function normalizeStoredStrokes(rawStrokes) {
@@ -4006,6 +4300,7 @@
         try { els.canvas.setPointerCapture(e.pointerId); } catch (_) {}
 
         isDrawing = true;
+        hasNewDrawing = true;
         els.canvasPlaceholder.classList.add('hidden');
         els.sigSizeGuide.classList.add('has-strokes');
 
@@ -4095,6 +4390,7 @@
       function clearCanvas() {
         strokes = [];
         loadedLegacyImg = null;
+        hasNewDrawing = false;
         const rect = els.canvas.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4269,6 +4565,351 @@
       }
 
       /* =======================================================================
+         10-2. 수행평가 일람표 덮어쓰기 · 점수 수정 자동 감지 및 표시 엔진
+         ======================================================================= */
+      function normScoreVal(v) {
+        const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+        return s || '-';
+      }
+
+      function buildCurrentScoreSnapshot() {
+        const studentsMap = {};
+        for (const st of state.students) {
+          studentsMap[getStudentKey(st)] = {
+            banNo: st.banNo,
+            name: st.name,
+            scores: state.domains.map((_, i) => normScoreVal(st.scores[i])),
+            total: normScoreVal(st.total)
+          };
+        }
+        return {
+          fileId: state.selectedFileId || '',
+          fileName: state.pdfFileName || '',
+          updatedAt: formatNowKst(),
+          domains: state.domains.map(d => d.name),
+          students: studentsMap
+        };
+      }
+
+      function buildStudentScoreRecord(st) {
+        return {
+          domains: state.domains.map(d => d.name),
+          scores: state.domains.map((_, i) => normScoreVal(st.scores[i])),
+          total: normScoreVal(st.total)
+        };
+      }
+
+      function compareStudentScores(prevDomains, prevScores, prevTotal, currStudent) {
+        const domainChanges = {};
+        const pDomains = Array.isArray(prevDomains) ? prevDomains : [];
+        const pScores = Array.isArray(prevScores) ? prevScores : [];
+
+        state.domains.forEach((dom, i) => {
+          let prevIdx = -1;
+          if (pDomains.length > 0) {
+            prevIdx = pDomains.findIndex(name => String(name || '').trim() === String(dom.name || '').trim());
+          }
+          if (prevIdx < 0 && i < pScores.length && (pDomains.length === 0 || pDomains.length === state.domains.length)) {
+            prevIdx = i;
+          }
+          const prevVal = prevIdx >= 0 ? normScoreVal(pScores[prevIdx]) : '-';
+          const currVal = normScoreVal(currStudent.scores[i]);
+          if (prevVal !== currVal) {
+            domainChanges[i] = {
+              domainName: dom.name,
+              prev: prevVal,
+              curr: currVal
+            };
+          }
+        });
+
+        const pTot = normScoreVal(prevTotal);
+        const cTot = normScoreVal(currStudent.total);
+        const totalChange = pTot !== cTot ? { prev: pTot, curr: cTot } : null;
+        const hasChange = Object.keys(domainChanges).length > 0 || Boolean(totalChange);
+        return { hasChange, domainChanges, totalChange };
+      }
+
+      function computeScoreDiffs() {
+        const prevSnap = state.prevScoreSnapshot;
+        const prevStudents = prevSnap && prevSnap.students && typeof prevSnap.students === 'object' ? prevSnap.students : null;
+        const prevDomains = prevSnap && Array.isArray(prevSnap.domains) ? prevSnap.domains : [];
+
+        const diffs = {};
+        const currentKeySet = new Set();
+
+        for (const st of state.students) {
+          const key = getStudentKey(st);
+          currentKeySet.add(key);
+          const sig = state.signatures[key];
+
+          // 1) 이전 파일 스냅샷 대비 비교
+          let fileCmp = { hasChange: false, domainChanges: {}, totalChange: null };
+          let isAdded = false;
+          if (prevStudents) {
+            const prevRec = prevStudents[key];
+            if (!prevRec) {
+              isAdded = true;
+            } else {
+              fileCmp = compareStudentScores(prevDomains, prevRec.scores, prevRec.total, st);
+            }
+          }
+
+          // 2) 기서명 학생의 서명 당시 점수(signedScores) 대비 비교
+          let sigCmp = { hasChange: false, domainChanges: {}, totalChange: null };
+          let hasSignedScores = Boolean(sig && sig.signedScores && Array.isArray(sig.signedScores.scores));
+          if (hasSignedScores) {
+            sigCmp = compareStudentScores(
+              sig.signedScores.domains || [],
+              sig.signedScores.scores,
+              sig.signedScores.total,
+              st
+            );
+          }
+
+          if (sig && sigCmp.hasChange) {
+            diffs[key] = {
+              type: 'modified',
+              needsReSign: true,
+              reSigned: false,
+              fileChanged: fileCmp.hasChange,
+              domainChanges: sigCmp.domainChanges,
+              totalChange: sigCmp.totalChange,
+              source: 'signature'
+            };
+          } else if (fileCmp.hasChange) {
+            // 구버전 서명(signedScores 없음)인데 이전 파일 대비 점수가 바뀐 경우에도 재서명 필요 표시
+            const legacyNeedsReSign = Boolean(sig && !hasSignedScores);
+            const alreadyReSigned = Boolean(sig && hasSignedScores && !sigCmp.hasChange);
+            diffs[key] = {
+              type: 'modified',
+              needsReSign: legacyNeedsReSign,
+              reSigned: alreadyReSigned,
+              fileChanged: true,
+              domainChanges: fileCmp.domainChanges,
+              totalChange: fileCmp.totalChange,
+              source: 'snapshot'
+            };
+          } else if (isAdded) {
+            diffs[key] = {
+              type: 'added',
+              needsReSign: false,
+              reSigned: false,
+              fileChanged: true,
+              domainChanges: {},
+              totalChange: null,
+              source: 'snapshot'
+            };
+          }
+        }
+
+        // 이전 파일에는 있었으나 새 파일에서 사라진 학생 탐지
+        const removed = [];
+        if (prevStudents) {
+          for (const [k, rec] of Object.entries(prevStudents)) {
+            if (!currentKeySet.has(k) && rec) {
+              removed.push({ key: k, banNo: rec.banNo || '', name: rec.name || '', total: rec.total || '-' });
+            }
+          }
+        }
+
+        state.scoreDiffs = diffs;
+        state.removedStudents = removed;
+        renderScoreDiffBanner();
+        return { diffs, removed };
+      }
+
+      function getScoreDiffStats() {
+        const entries = Object.values(state.scoreDiffs || {});
+        const modifiedCount = entries.filter(d => d.type === 'modified').length;
+        const addedCount = entries.filter(d => d.type === 'added').length;
+        const reSignCount = entries.filter(d => d.needsReSign).length;
+        const fileChangedCount = entries.filter(d => d.fileChanged).length + (state.removedStudents || []).length;
+        return {
+          totalCount: entries.length,
+          modifiedCount,
+          addedCount,
+          reSignCount,
+          removedCount: (state.removedStudents || []).length,
+          fileChangedCount
+        };
+      }
+
+      function renderScoreDiffBanner() {
+        const stats = getScoreDiffStats();
+
+        // 교사용 명단 드로어 '수정됨' 필터 버튼 텍스트 갱신
+        if (els.btnFilterModified) {
+          els.btnFilterModified.textContent = stats.totalCount > 0 ? `수정(${stats.totalCount})` : '수정됨';
+          els.btnFilterModified.classList.toggle('has-diff', stats.totalCount > 0);
+        }
+
+        if (stats.totalCount === 0 && stats.removedCount === 0) {
+          els.scoreDiffBar.classList.add('hidden');
+          return;
+        }
+
+        const parts = [];
+        if (stats.modifiedCount > 0) parts.push(`점수 수정 ${stats.modifiedCount}명`);
+        if (stats.addedCount > 0) parts.push(`신규 ${stats.addedCount}명`);
+        if (stats.removedCount > 0) parts.push(`제외 ${stats.removedCount}명`);
+
+        const reSignTxt = stats.reSignCount > 0 ? ` · ⚠️ 기서명 재서명 필요 ${stats.reSignCount}명` : '';
+        const snapTime = state.prevScoreSnapshot && state.prevScoreSnapshot.updatedAt
+          ? ` (이전 기준: ${state.prevScoreSnapshot.updatedAt.slice(5, 16)})`
+          : '';
+
+        els.scoreDiffSummary.textContent = `🔄 이전 파일 대비 변경 감지: ${parts.join(', ')}${reSignTxt}${snapTime}`;
+        els.scoreDiffBar.classList.toggle('has-resign', stats.reSignCount > 0);
+        els.scoreDiffBar.classList.remove('hidden');
+
+        // 파일 스냅샷 기준 갱신 버튼은 파일 레벨 차이가 있을 때만 활성화
+        const showAck = stats.fileChangedCount > 0;
+        els.btnAckScoreDiff.classList.toggle('hidden', !showAck);
+        if (els.btnAckScoreDiffInModal) els.btnAckScoreDiffInModal.classList.toggle('hidden', !showAck);
+      }
+
+      async function saveBaselineSnapshotToStorage(silent = false) {
+        const snap = buildCurrentScoreSnapshot();
+        state.prevScoreSnapshot = snap;
+        if (state.mode === 'offline') {
+          state.offlinePrevSnapshot = snap;
+          computeScoreDiffs();
+          selectStudent(state.currentIndex);
+          if (!silent) showToast('현재 PDF 점수를 새로운 비교 기준으로 갱신했습니다.', 'success');
+          return;
+        }
+        if (state.mode !== 'cloud' || !state.selectedFolderId || !state.selectedFileId) return;
+
+        try {
+          const res = await callGasApi('saveScoreSnapshot', {
+            folderId: state.selectedFolderId,
+            fileId: state.selectedFileId,
+            pdfFileName: state.pdfFileName,
+            snapshot: snap
+          });
+          if (res && res.scoreSnapshot) {
+            state.prevScoreSnapshot = res.scoreSnapshot;
+          }
+          computeScoreDiffs();
+          selectStudent(state.currentIndex);
+          if (!silent) showToast('✓ 현재 PDF 점수를 새로운 비교 기준으로 구글 드라이브에 저장했습니다.', 'success');
+        } catch (err) {
+          if (!silent) {
+            showToast(`기준 저장 실패: ${err.message} (최신 Code.gs 재배포가 필요합니다)`, 'error');
+          }
+        }
+      }
+
+      function renderScoreDiffModal() {
+        const stats = getScoreDiffStats();
+        const prevTime = state.prevScoreSnapshot && state.prevScoreSnapshot.updatedAt
+          ? `이전 기준 시각: ${state.prevScoreSnapshot.updatedAt}`
+          : '서명 시점 점수 기준 비교';
+        els.scoreDiffModalSub.textContent = `${state.pdfFileName || '현재 PDF'} · ${prevTime}`;
+
+        const rows = [];
+        state.students.forEach((st, idx) => {
+          const key = getStudentKey(st);
+          const diff = state.scoreDiffs[key];
+          if (!diff) return;
+
+          const detailItems = [];
+          if (diff.type === 'added') {
+            detailItems.push(`<div class="diff-detail-row"><span class="mini-badge added">🆕 신규 추가 학생</span> (합계 ${escapeHtml(st.total || '-')})</div>`);
+          } else {
+            Object.entries(diff.domainChanges || {}).forEach(([dIdx, ch]) => {
+              detailItems.push(`
+                <div class="diff-detail-row">
+                  <span class="domain-tag" style="font-size:11px; padding:1px 6px;">영역 ${Number(dIdx) + 1}</span>
+                  <span>${escapeHtml(ch.domainName)}:</span>
+                  <span class="diff-old-val tabular-nums">${escapeHtml(ch.prev)}</span>
+                  <span>→</span>
+                  <span class="diff-new-val tabular-nums">${escapeHtml(ch.curr)}</span>
+                </div>
+              `);
+            });
+            if (diff.totalChange) {
+              detailItems.push(`
+                <div class="diff-detail-row">
+                  <span class="domain-tag" style="font-size:11px; padding:1px 6px; background:#0f172a; color:#34d399;">합계</span>
+                  <span class="diff-old-val tabular-nums">${escapeHtml(diff.totalChange.prev)}</span>
+                  <span>→</span>
+                  <span class="diff-new-val tabular-nums">${escapeHtml(diff.totalChange.curr)}</span>
+                </div>
+              `);
+            }
+          }
+
+          let statusBadge = '<span class="mini-badge pending">미서명</span>';
+          if (diff.needsReSign) {
+            statusBadge = '<span class="mini-badge resign">⚠️ 재서명 필요</span>';
+          } else if (diff.reSigned || state.signatures[key]) {
+            statusBadge = '<span class="mini-badge signed">✓ 재서명 완료</span>';
+          }
+
+          rows.push(`
+            <tr>
+              <td class="tabular-nums" style="font-weight:800; white-space:nowrap;">${escapeHtml(st.banNo)}</td>
+              <td style="font-weight:800; white-space:nowrap;">${escapeHtml(st.name)}</td>
+              <td><div class="diff-chip-list">${detailItems.join('')}</div></td>
+              <td style="white-space:nowrap;">${statusBadge}</td>
+              <td style="text-align:right; white-space:nowrap;">
+                <button type="button" class="btn btn-light btn-jump-diff" data-idx="${idx}" style="min-height:30px; padding:4px 10px; font-size:12px;">이동</button>
+              </td>
+            </tr>
+          `);
+        });
+
+        let html = '';
+        if (rows.length > 0) {
+          html += `
+            <div style="overflow-x:auto; border:1px solid var(--border); border-radius:12px;">
+              <table class="diff-table">
+                <thead>
+                  <tr>
+                    <th>반/번호</th>
+                    <th>성명</th>
+                    <th>변경 내역 (이전 → 현재)</th>
+                    <th>서명 상태</th>
+                    <th style="text-align:right;">이동</th>
+                  </tr>
+                </thead>
+                <tbody>${rows.join('')}</tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          html += '<div style="text-align:center; padding:24px; color:#64748b; font-weight:700;">현재 표시할 점수 변경 내역이 없습니다.</div>';
+        }
+
+        if ((state.removedStudents || []).length > 0) {
+          const removedList = state.removedStudents
+            .map(r => `${escapeHtml(r.banNo)} ${escapeHtml(r.name)} (기존 합계: ${escapeHtml(r.total)})`)
+            .join(', ');
+          html += `
+            <div class="config-section" style="background:#fef2f2; border-color:#fecaca;">
+              <div class="config-section-head" style="color:#991b1b;">⚠️ 이전 파일에서 제외된 학생 (${state.removedStudents.length}명)</div>
+              <div style="font-size:12.5px; color:#7f1d1d; line-height:1.5;">${removedList}</div>
+            </div>
+          `;
+        }
+
+        els.scoreDiffModalBody.innerHTML = html;
+        els.scoreDiffModalBody.querySelectorAll('.btn-jump-diff').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            els.scoreDiffModal.classList.add('hidden');
+            selectStudent(idx);
+          });
+        });
+
+        if (els.btnAckScoreDiffInModal) {
+          els.btnAckScoreDiffInModal.classList.toggle('hidden', stats.fileChangedCount === 0);
+        }
+      }
+
+      /* =======================================================================
          11. UI 렌더링 (학생 단독 확인 뷰 & 교사용 명단 드로어)
          ======================================================================= */
       function isNumericText(val) {
@@ -4291,10 +4932,25 @@
         state.students.forEach((st, idx) => {
           const key = getStudentKey(st);
           const isSigned = Boolean(state.signatures[key]);
+          const diff = state.scoreDiffs[key];
 
           if (state.filterMode === 'signed' && !isSigned) return;
           if (state.filterMode === 'unsigned' && isSigned) return;
+          if (state.filterMode === 'modified' && !diff) return;
           if (q && !`${st.banNo} ${st.name}`.toLowerCase().includes(q)) return;
+
+          let diffBadgeHtml = '';
+          if (diff) {
+            if (diff.needsReSign) {
+              diffBadgeHtml = '<span class="mini-badge resign">⚠️ 재서명</span>';
+            } else if (diff.type === 'added') {
+              diffBadgeHtml = '<span class="mini-badge added">🆕 신규</span>';
+            } else if (diff.reSigned) {
+              diffBadgeHtml = '<span class="mini-badge modified">🔄 수정반영</span>';
+            } else {
+              diffBadgeHtml = '<span class="mini-badge modified">🔄 수정됨</span>';
+            }
+          }
 
           shown++;
           const row = document.createElement('div');
@@ -4305,7 +4961,8 @@
               <span class="roster-name">${escapeHtml(st.name)}</span>
             </div>
             <div class="roster-item-right">
-              <span class="mini-badge ${isSigned ? 'signed' : 'pending'}">${isSigned ? '✓ 완료' : '미서명'}</span>
+              ${diffBadgeHtml}
+              <span class="mini-badge ${isSigned ? (diff && diff.needsReSign ? 'resign' : 'signed') : 'pending'}">${isSigned ? (diff && diff.needsReSign ? '확인필요' : '✓ 완료') : '미서명'}</span>
               <button type="button" class="roster-mini-btn call" title="${escapeHtml(st.name)} 학생 수동 호출">🔊</button>
               ${state.mode === 'cloud' ? `<button type="button" class="roster-mini-btn link" title="${escapeHtml(st.name)} 개별 서명 링크 복사">🔗</button>` : ''}
               ${isSigned ? '<button type="button" class="roster-mini-btn del" title="서명 삭제">🗑️</button>' : ''}
@@ -4359,13 +5016,39 @@
         els.stName.textContent = st.name;
         els.stDocSubtitle.textContent = `본인 수행평가 점수 확인 · ${state.docMeta.summary} (${index + 1}/${state.students.length})`;
 
+        const diff = state.scoreDiffs[key];
+
+        if (diff && diff.needsReSign) {
+          els.stDiffChip.textContent = '⚠️ 점수 수정 · 재서명 필요';
+          els.stDiffChip.className = 'status-chip resign';
+          els.stDiffChip.classList.remove('hidden');
+        } else if (diff && diff.type === 'added') {
+          els.stDiffChip.textContent = '🆕 신규 학생';
+          els.stDiffChip.className = 'status-chip modified';
+          els.stDiffChip.classList.remove('hidden');
+        } else if (diff && diff.type === 'modified') {
+          els.stDiffChip.textContent = diff.reSigned ? '🔄 점수 수정 (재서명 완료)' : '🔄 점수 수정됨';
+          els.stDiffChip.className = 'status-chip modified';
+          els.stDiffChip.classList.remove('hidden');
+        } else {
+          els.stDiffChip.classList.add('hidden');
+        }
+
         if (saved) {
-          els.stSignBadge.textContent = '✓ 서명 완료';
-          els.stSignBadge.className = 'status-chip signed';
+          if (diff && diff.needsReSign) {
+            els.stSignBadge.textContent = '⚠️ 재서명 필요';
+            els.stSignBadge.className = 'status-chip resign';
+            els.btnResetCurrentSig.textContent = '🔄 기존 서명 지우고 재서명';
+          } else {
+            els.stSignBadge.textContent = '✓ 서명 완료';
+            els.stSignBadge.className = 'status-chip signed';
+            els.btnResetCurrentSig.textContent = '기존 서명 삭제 후 재서명';
+          }
           els.btnResetCurrentSig.classList.remove('hidden');
         } else {
           els.stSignBadge.textContent = '서명 대기 중';
           els.stSignBadge.className = 'status-chip pending';
+          els.btnResetCurrentSig.textContent = '기존 서명 삭제 후 재서명';
           els.btnResetCurrentSig.classList.add('hidden');
         }
 
@@ -4375,7 +5058,7 @@
         els.btnPrevStudent.disabled = index === 0;
         els.btnNextStudent.disabled = index === state.students.length - 1;
 
-        // 영역별 점수 카드 렌더링 (4개 이상이면 컴팩트 그리드 자동 적용)
+        // 영역별 점수 카드 렌더링 (4개 이상이면 컴팩트 그리드 자동 적용 + 수정 영역 강조)
         els.domainGrid.classList.toggle('compact-4plus', state.domains.length >= 4);
         els.domainGrid.innerHTML = '';
 
@@ -4383,15 +5066,18 @@
           const val = st.scores[i] || '-';
           const isNum = isNumericText(val);
           const isSpecial = val !== '-' && !isNum;
+          const domChange = diff && diff.domainChanges ? diff.domainChanges[i] : null;
 
           const card = document.createElement('div');
-          card.className = 'domain-card';
+          card.className = `domain-card${domChange ? ' score-changed' : ''}`;
           card.innerHTML = `
             <div class="domain-card-top">
               <span class="domain-tag">영역 ${i + 1}</span>
               <div class="domain-name">${escapeHtml(dom.name)}</div>
+              ${domChange ? '<span class="diff-badge">🔄 수정됨</span>' : ''}
             </div>
             <div class="domain-score-line">
+              ${domChange ? `<span class="diff-prev-score tabular-nums">이전 <s>${escapeHtml(domChange.prev)}</s> →</span>` : ''}
               ${
                 isSpecial
                   ? `<span class="special-badge">${escapeHtml(val)}</span>`
@@ -4406,6 +5092,23 @@
 
         const totalVal = st.total || '-';
         els.stTotalScore.textContent = isNumericText(totalVal) ? `${totalVal}점` : totalVal;
+
+        const totalChange = diff && diff.totalChange ? diff.totalChange : null;
+        els.totalBar.classList.toggle('score-changed', Boolean(totalChange));
+        if (totalChange) {
+          const prevTotLabel = isNumericText(totalChange.prev) ? `${totalChange.prev}점` : totalChange.prev;
+          els.stTotalPrevBadge.textContent = `이전 ${prevTotLabel} →`;
+          els.stTotalPrevBadge.classList.remove('hidden');
+          els.totalBarSub.textContent = diff.needsReSign
+            ? '⚠️ 이전 서명 이후 점수가 수정되었습니다. 변경된 점수를 확인하고 [지우기] 후 다시 서명해 주세요.'
+            : '🔄 이전 파일 대비 점수가 수정되었습니다. 변경된 점수를 확인한 뒤 서명해 주세요.';
+        } else if (diff && diff.needsReSign) {
+          els.stTotalPrevBadge.classList.add('hidden');
+          els.totalBarSub.textContent = '⚠️ 이전 서명 이후 영역 점수가 수정되었습니다. [지우기] 후 다시 서명해 주세요.';
+        } else {
+          els.stTotalPrevBadge.classList.add('hidden');
+          els.totalBarSub.textContent = '본인의 영역별 점수와 합계를 확인한 뒤 아래 서명란에 정자로 서명해 주세요.';
+        }
 
         loadSignatureOntoCanvas(saved);
         updateSigGuideOverlay();
@@ -4450,6 +5153,12 @@ let bgSyncQueue = Promise.resolve();
         const key = getStudentKey(st);
         let sigPayload = null;
 
+        const currentDiff = state.scoreDiffs[key];
+        if (currentDiff && currentDiff.needsReSign && !hasNewDrawing) {
+          showToast('⚠️ 점수가 수정된 학생입니다. [지우기]를 누르고 새 서명을 다시 받아주세요.', 'error');
+          return;
+        }
+
         if (strokes.length > 0) {
           const rect = els.canvas.getBoundingClientRect();
           const aspect = rect.height > 0 ? Number((rect.width / rect.height).toFixed(3)) : 3.2;
@@ -4460,17 +5169,23 @@ let bgSyncQueue = Promise.resolve();
               points: s.points.map(p => ({ x: p.x, y: p.y }))
             })),
             aspect,
+            signedScores: buildStudentScoreRecord(st),
             updatedAt: formatNowKst()
           };
         } else if (state.signatures[key]) {
-          sigPayload = state.signatures[key];
+          sigPayload = {
+            ...state.signatures[key],
+            signedScores: buildStudentScoreRecord(st)
+          };
         } else {
           showToast('서명란에 먼저 서명을 입력해 주세요.', 'error');
           return;
         }
 
-        // 1) 로컬 메모리 상태 즉시 반영 및 화면 즉시 전환 (네트워크 대기 없음)
+        // 1) 로컬 메모리 상태 즉시 반영 및 점수 변경 상태 재계산 (네트워크 대기 없음)
         state.signatures[key] = sigPayload;
+        hasNewDrawing = false;
+        computeScoreDiffs();
         updateRosterProgressUI();
 
         if (moveNext && state.currentIndex < state.students.length - 1) {
@@ -4517,6 +5232,7 @@ let bgSyncQueue = Promise.resolve();
               }
             }
             delete state.signatures[key];
+            computeScoreDiffs();
             showToast(`${student.banNo} ${student.name} 학생 서명이 삭제되었습니다.`, 'info');
             selectStudent(state.currentIndex);
           }
@@ -4554,10 +5270,14 @@ let bgSyncQueue = Promise.resolve();
         state.pdfBytes = null;
         state.students = [];
         state.signatures = {};
+        state.prevScoreSnapshot = null;
+        state.scoreDiffs = {};
+        state.removedStudents = [];
         els.btnToggleRoster.disabled = true;
         els.btnOpenPreview.disabled = true;
         els.btnRenamePdf.classList.add('hidden');
         els.orphanRecoveryBar.classList.add('hidden');
+        els.scoreDiffBar.classList.add('hidden');
         els.topProgressBadge.classList.add('hidden');
 
         if (!folderId) {
@@ -4620,7 +5340,18 @@ let bgSyncQueue = Promise.resolve();
           state.students = parsed.students;
           state.signatures = data.signatures || {};
           state.orphanedRecords = Array.isArray(data.orphanedRecords) ? data.orphanedRecords : [];
+          state.prevScoreSnapshot = data.scoreSnapshot || null;
           state.currentIndex = 0;
+
+          computeScoreDiffs();
+          const diffStats = getScoreDiffStats();
+
+          // 최초 로드(이전 스냅샷 없음)이거나 파일ID만 바뀐 무변경 파일이면 백그라운드로 기준 스냅샷 자동 저장
+          if (!state.prevScoreSnapshot) {
+            saveBaselineSnapshotToStorage(true);
+          } else if (diffStats.fileChangedCount === 0 && state.prevScoreSnapshot.fileId !== fileId) {
+            saveBaselineSnapshotToStorage(true);
+          }
 
           els.btnToggleRoster.disabled = false;
           els.btnOpenPreview.disabled = false;
@@ -4636,7 +5367,12 @@ let bgSyncQueue = Promise.resolve();
           });
 
           const matched = state.students.filter(st => Boolean(state.signatures[getStudentKey(st)])).length;
-          showToast(`${data.fileName} 로드 완료 (${state.students.length}명 / 기존 서명 ${matched}건)`, 'success');
+          if (diffStats.totalCount > 0 || diffStats.removedCount > 0) {
+            const reSignMsg = diffStats.reSignCount > 0 ? ` · 재서명 필요 ${diffStats.reSignCount}명` : '';
+            showToast(`🔄 ${data.fileName} 점수 수정 ${diffStats.modifiedCount}명 감지${reSignMsg}`, 'info');
+          } else {
+            showToast(`${data.fileName} 로드 완료 (${state.students.length}명 / 기존 서명 ${matched}건)`, 'success');
+          }
         } catch (err) {
           showToast(`PDF 불러오기 실패: ${err.message}`, 'error');
           setEmptyStage('⚠️', 'PDF를 불러오지 못했습니다', err.message);
@@ -4651,14 +5387,33 @@ let bgSyncQueue = Promise.resolve();
           const bytes = new Uint8Array(buf);
           const parsed = await parseNeisPdf(bytes);
 
+          // 오프라인 모드에서 같은 반 수정 PDF를 덮어 열어보는 테스트 지원 (RAM 스냅샷 비교)
+          const prevOfflineSnap = state.mode === 'offline' && state.students.length > 0
+            ? (state.offlinePrevSnapshot || buildCurrentScoreSnapshot())
+            : null;
+          const prevOfflineSigs = state.mode === 'offline' ? { ...state.signatures } : {};
+          const newKeys = new Set(parsed.students.map(st => getStudentKey(st)));
+          const hasOverlap = prevOfflineSnap && prevOfflineSnap.students
+            ? Object.keys(prevOfflineSnap.students).some(k => newKeys.has(k))
+            : false;
+
           state.mode = 'offline';
           state.pdfBytes = bytes;
           state.pdfFileName = file.name;
           state.docMeta = parsed.meta;
           state.domains = parsed.domains;
           state.students = parsed.students;
-          state.signatures = {};
+          state.signatures = hasOverlap ? prevOfflineSigs : {};
+          state.prevScoreSnapshot = hasOverlap ? prevOfflineSnap : null;
           state.currentIndex = 0;
+
+          if (!hasOverlap) {
+            state.offlinePrevSnapshot = buildCurrentScoreSnapshot();
+          } else {
+            state.offlinePrevSnapshot = prevOfflineSnap;
+          }
+          computeScoreDiffs();
+          const offDiffStats = getScoreDiffStats();
 
           els.lockScreen.classList.add('hidden');
           els.appShell.classList.remove('hidden');
@@ -4678,7 +5433,11 @@ let bgSyncQueue = Promise.resolve();
             selectStudent(0);
           });
 
-          showToast(`${file.name} 오프라인 테스트 모드로 열렸습니다 (${state.students.length}명)`, 'success');
+          if (hasOverlap && (offDiffStats.totalCount > 0 || offDiffStats.removedCount > 0)) {
+            showToast(`🔄 이전 PDF 대비 점수 수정 ${offDiffStats.modifiedCount}명 감지 (오프라인 비교)`, 'info');
+          } else {
+            showToast(`${file.name} 오프라인 테스트 모드로 열렸습니다 (${state.students.length}명)`, 'success');
+          }
         } catch (err) {
           showToast(`PDF 읽기 실패: ${err.message}`, 'error');
         }
@@ -4814,6 +5573,8 @@ let bgSyncQueue = Promise.resolve();
         els.btnOpenUnifiedSettings.classList.add('hidden');
         els.btnRenamePdf.classList.add('hidden');
         els.orphanRecoveryBar.classList.add('hidden');
+        els.scoreDiffBar.classList.add('hidden');
+        els.scoreDiffModal.classList.add('hidden');
         els.topProgressBadge.classList.add('hidden');
         els.rosterList.innerHTML = '';
         els.domainGrid.innerHTML = '';
@@ -5043,6 +5804,35 @@ let bgSyncQueue = Promise.resolve();
           renderRosterDrawer();
         });
       });
+
+      // 점수 수정 내역 모달 및 기준 갱신 이벤트
+      const closeScoreDiffModal = () => els.scoreDiffModal.classList.add('hidden');
+      els.btnOpenDiffModal.addEventListener('click', () => {
+        renderScoreDiffModal();
+        els.scoreDiffModal.classList.remove('hidden');
+      });
+      els.btnCloseScoreDiffModal.addEventListener('click', closeScoreDiffModal);
+      els.btnCloseScoreDiffModalFoot.addEventListener('click', closeScoreDiffModal);
+
+      function promptAckScoreDiff() {
+        const stats = getScoreDiffStats();
+        const extraWarn = stats.reSignCount > 0
+          ? `
+(참고: 이미 서명했던 ${stats.reSignCount}명의 "⚠️ 재서명 필요" 표시는 해당 학생이 다시 서명할 때까지 안전하게 유지됩니다.)`
+          : '';
+        openConfirm(
+          '현재 PDF를 새 비교 기준으로 갱신',
+          `현재 열려 있는 "${state.pdfFileName}"의 점수를 새로운 비교 기준으로 저장하고 이전 파일 변경 알림을 닫으시겠습니까?${extraWarn}`,
+          async () => {
+            await saveBaselineSnapshotToStorage(false);
+            if (!els.scoreDiffModal.classList.contains('hidden')) {
+              renderScoreDiffModal();
+            }
+          }
+        );
+      }
+      els.btnAckScoreDiff.addEventListener('click', promptAckScoreDiff);
+      els.btnAckScoreDiffInModal.addEventListener('click', promptAckScoreDiff);
 
       // PDF 미리보기 및 저장 모달
       els.btnOpenPreview.addEventListener('click', () => {
@@ -5362,6 +6152,10 @@ let bgSyncQueue = Promise.resolve();
                   });
                   state.signatures = res.signatures || {};
                   state.orphanedRecords = Array.isArray(res.orphanedRecords) ? res.orphanedRecords : [];
+                  if (res.scoreSnapshot) {
+                    state.prevScoreSnapshot = res.scoreSnapshot;
+                  }
+                  computeScoreDiffs();
                   renderOrphanRecoveryBar();
                   setSyncBadge('ok', '☁️ 동기화됨');
                   selectStudent(state.currentIndex);
@@ -5451,11 +6245,20 @@ let bgSyncQueue = Promise.resolve();
         }
 
         try {
+          const stKey = getStudentKey(student);
+          const stDiff = state.scoreDiffs[stKey];
+          const remoteScoreDiff = stDiff && stDiff.type === 'modified'
+            ? {
+                domainChanges: stDiff.domainChanges || {},
+                totalChange: stDiff.totalChange || null
+              }
+            : null;
+
           const data = await callGasApi('createRemoteLink', {
             folderId: state.selectedFolderId,
             fileId: state.selectedFileId,
             pdfFileName: state.pdfFileName,
-            studentKey: getStudentKey(student),
+            studentKey: stKey,
             banNo: student.banNo,
             name: student.name,
             docSummary: state.docMeta.summary || '수행평가 성적 확인',
@@ -5463,7 +6266,9 @@ let bgSyncQueue = Promise.resolve();
               name: dom.name,
               score: student.scores[i] || '-'
             })),
-            total: student.total || '-'
+            total: student.total || '-',
+            scoreDiff: remoteScoreDiff,
+            allowResign: Boolean(stDiff && stDiff.needsReSign)
           });
 
           const configuredPublic = (state.serverConfig && state.serverConfig.publicAppUrl) || PUBLIC_APP_URL || '';
@@ -5747,26 +6552,45 @@ let bgSyncQueue = Promise.resolve();
             document.getElementById('remoteStudentIdentity').textContent = `${res.banNo} ${res.name}`;
             rGuideSample.textContent = res.name || '홍길동';
 
+            const rDiff = res.scoreDiff || null;
+            const rNoticeEl = document.getElementById('remoteDiffNotice');
+            if (rNoticeEl) {
+              if (res.isScoreModified && rDiff) {
+                rNoticeEl.textContent = '🔄 수행평가 점수가 수정되어 변경된 내용을 표시해 드립니다. 수정된 점수를 확인하신 뒤 아래에 다시 서명해 주세요.';
+                rNoticeEl.classList.remove('hidden');
+              } else {
+                rNoticeEl.classList.add('hidden');
+              }
+            }
+
             const listEl = document.getElementById('remoteDomainsList');
             listEl.innerHTML = '';
             (res.domains || []).forEach((d, idx) => {
               const val = d.score || '-';
               const isNum = isNumericText(val);
+              const dChange = rDiff && rDiff.domainChanges ? rDiff.domainChanges[idx] : null;
               const item = document.createElement('div');
-              item.className = 'remote-score-item';
+              item.className = `remote-score-item${dChange ? ' score-changed' : ''}`;
               item.innerHTML = `
-                <div style="font-size:12.5px; font-weight:700; color:#334155;">
-                  <span class="domain-tag" style="margin-right:6px;">영역 ${idx + 1}</span>${escapeHtml(d.name)}
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12.5px; font-weight:700; color:#334155;">
+                  <div><span class="domain-tag" style="margin-right:6px;">영역 ${idx + 1}</span>${escapeHtml(d.name)}</div>
+                  ${dChange ? '<span class="diff-badge" style="font-size:11px;">🔄 수정됨</span>' : ''}
                 </div>
-                <div style="text-align:right; font-size:22px; font-weight:900; color:#0f172a;" class="tabular-nums">
-                  ${escapeHtml(val)}${isNum ? '<span style="font-size:13px; color:#64748b; margin-left:2px;">점</span>' : ''}
+                <div style="display:flex; align-items:baseline; justify-content:flex-end; gap:8px;" class="tabular-nums">
+                  ${dChange ? `<span style="font-size:12.5px; font-weight:800; color:#b45309; background:#fef3c7; border:1px solid #fcd34d; border-radius:6px; padding:1px 6px;">이전 <s>${escapeHtml(dChange.prev)}</s> →</span>` : ''}
+                  <span style="font-size:22px; font-weight:900; color:#0f172a;">
+                    ${escapeHtml(val)}${isNum ? '<span style="font-size:13px; color:#64748b; margin-left:2px;">점</span>' : ''}
+                  </span>
                 </div>
               `;
               listEl.appendChild(item);
             });
 
             const tot = res.total || '-';
-            document.getElementById('remoteTotalScore').textContent = isNumericText(tot) ? `${tot}점` : tot;
+            const totChange = rDiff && rDiff.totalChange ? rDiff.totalChange : null;
+            document.getElementById('remoteTotalScore').textContent = totChange
+              ? `${totChange.prev} → ${isNumericText(tot) ? `${tot}점` : tot}`
+              : (isNumericText(tot) ? `${tot}점` : tot);
 
             if (res.alreadySigned) {
               document.getElementById('remotePadCard').classList.add('hidden');

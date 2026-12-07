@@ -3690,32 +3690,13 @@
           const avgRowHeight = median(rowDiffs, 18);
           const firstStudentRowY = anchors[0].y;
 
-          // 3) 엄격한 표 헤더 상하 경계 계산 + 학생 점수 X좌표 클러스터링
+// 3) 표 헤더 텍스트 기준 영역 열 분리 (응시 인원이 적은 영역 누락 방지)
           let layout = sharedLayout;
           if (hasHeader && !sharedLayout) {
             const nameRightEdge = Math.max(nameHdr.xEnd + 8, nameColCenter + 22);
             const totalLeftEdge = totalHdr.x - 10;
 
-            // (a) 모든 학생 행에서 성명~합계 사이의 점수/결시 토큰 X좌표 수집
-            const scoreXPoints = [];
-            for (const anc of anchors) {
-              const rowTokens = items.filter(it =>
-                Math.abs(it.y - anc.y) <= Math.min(6, avgRowHeight * 0.35) &&
-                it.xCenter > nameRightEdge &&
-                it.xCenter < totalLeftEdge
-              );
-              for (const tk of rowTokens) {
-                scoreXPoints.push(tk.xCenter);
-              }
-            }
-
-            // (b) 1D 클러스터링 (1~6개 영역 대응)
-            const scoreSpan = Math.max(80, totalLeftEdge - nameRightEdge);
-            const clusterGap = Math.max(15, Math.min(22, scoreSpan / 12));
-            let domainClusters = cluster1DX(scoreXPoints, clusterGap)
-              .filter(c => c.count >= Math.max(1, Math.floor(anchors.length * 0.12)));
-
-            // (c) 엄격한 표 헤더 수직 대역 (PDF Y는 위로 증가)
+            // (a) 엄격한 표 헤더 수직 대역 (PDF Y는 위로 증가)
             const headerBottomY = firstStudentRowY + avgRowHeight * 0.52;
 
             // 표 위쪽 메타 줄 탐색 (교과목, 학년도, 강의실, 주간, 야간, 일람표, 교과담당교사)
@@ -3739,7 +3720,7 @@
               docMeta = extractTopMetadata(aboveTableItems);
             }
 
-            // 표 헤더 영역 내 텍스트 토큰만 수집
+            // (b) 표 헤더 영역 내 텍스트 토큰 수집 (성명 오른쪽 ~ 합계 왼쪽)
             const headerDomainItems = items.filter(it =>
               it.y > headerBottomY &&
               it.y < headerTopY &&
@@ -3748,9 +3729,23 @@
               normalizeSpaces(it.str).length > 0
             );
 
-            // 점수 클러스터가 비어 있을 경우에만 헤더 기반 폴백
-            if (domainClusters.length === 0 && headerDomainItems.length > 0) {
-              domainClusters = cluster1DX(headerDomainItems.map(h => h.xCenter), 28);
+            // (c) 헤더 토큰들의 X 중심좌표를 클러스터링하여 열(영역) 분리
+            const scoreSpan = Math.max(80, totalLeftEdge - nameRightEdge);
+            const hdrClusterGap = Math.max(22, Math.min(36, scoreSpan / 8));
+            let domainClusters = cluster1DX(headerDomainItems.map(h => h.xCenter), hdrClusterGap);
+
+            // 헤더 클러스터가 비어 있을 경우에만 학생 점수 좌표 기반 폴백
+            if (domainClusters.length === 0) {
+              const scoreXPoints = [];
+              for (const anc of anchors) {
+                const rowTokens = items.filter(it =>
+                  Math.abs(it.y - anc.y) <= Math.min(6, avgRowHeight * 0.35) &&
+                  it.xCenter > nameRightEdge &&
+                  it.xCenter < totalLeftEdge
+                );
+                for (const tk of rowTokens) scoreXPoints.push(tk.xCenter);
+              }
+              domainClusters = cluster1DX(scoreXPoints, 18);
             }
 
             // 최대 6개 영역까지 깔끔하게 매핑
@@ -3821,7 +3816,7 @@
             };
             sharedLayout = layout;
           }
-
+          
           // 4) 학생 행 데이터 추출 (응시생수/총점/평균 요약 행 제외)
           for (const anc of anchors) {
             const rowY = anc.y;

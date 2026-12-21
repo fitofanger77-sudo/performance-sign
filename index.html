@@ -1478,51 +1478,6 @@
       cursor: pointer;
     }
 
-    /* 인쇄 컬러 옵션 토글 */
-    .print-action-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .print-color-switch {
-      display: inline-flex;
-      align-items: center;
-      background: #e2e8f0;
-      border-radius: 9px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .print-color-opt {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 9px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #475569;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .print-color-opt input[type="radio"] {
-      display: none;
-    }
-
-    .print-color-opt.active {
-      background: #ffffff;
-      color: #0f172a;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
-    }
-
-    .print-color-opt.active.opt-color {
-      color: #dc2626;
-    }
-
     /* 인쇄 전용 컨테이너 (화면에서는 숨김) */
     #pdfPrintSheet {
       display: none;
@@ -1533,7 +1488,9 @@
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
+        width: 100% !important;
         height: auto !important;
+        min-height: 0 !important;
         overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -1557,8 +1514,14 @@
 
       .pdf-print-page {
         width: 100%;
+        height: 99.4vh;
+        max-height: 99.4vh;
         margin: 0;
         padding: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+        break-inside: avoid;
+        page-break-inside: avoid;
         page-break-after: always;
         break-after: page;
         display: flex;
@@ -1573,15 +1536,14 @@
 
       .pdf-print-page img {
         display: block;
-        width: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
         height: auto;
+        object-fit: contain;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
-      }
-
-      #pdfPrintSheet.pdf-print-sheet-gray .pdf-print-page img {
-        filter: grayscale(100%);
       }
     }
 
@@ -2398,21 +2360,9 @@
             💻 PC용 로컬 다운로드
           </button>
 
-          <div class="print-action-group">
-            <div class="print-color-switch" role="radiogroup" aria-label="인쇄 색상 옵션">
-              <label id="lblPrintColor" class="print-color-opt opt-color active" title="컬러로 인쇄 (기본 선택)">
-                <input type="radio" name="printColorMode" value="color" checked />
-                <span>🎨 컬러</span>
-              </label>
-              <label id="lblPrintGray" class="print-color-opt" title="흑백으로 인쇄">
-                <input type="radio" name="printColorMode" value="gray" />
-                <span>⬛ 흑백</span>
-              </label>
-            </div>
-            <button type="button" id="btnPrintPreviewPdf" class="btn btn-primary" style="font-size:13px;">
-              🖨️ 인쇄하기
-            </button>
-          </div>
+          <button type="button" id="btnPrintPreviewPdf" class="btn btn-primary" style="font-size:13px;" title="인쇄 창에서 컬러 출력이 필요하면 프린터 컬러 옵션을 확인해 주세요.">
+            🖨️ 인쇄하기
+          </button>
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -3660,7 +3610,6 @@
           uiPrefs: { ...DEFAULT_UI_PREFS },
           stampAnchors: [],
           stamp: loadSavedStampOpts(),
-          printColorMode: 'color',
           lastSignedPdfBytes: null
         };
       }
@@ -3800,8 +3749,6 @@
         lblStampSize: document.getElementById('lblStampSize'),
         selectStampPages: document.getElementById('selectStampPages'),
         btnResetStampPos: document.getElementById('btnResetStampPos'),
-        lblPrintColor: document.getElementById('lblPrintColor'),
-        lblPrintGray: document.getElementById('lblPrintGray'),
         btnPrintPreviewPdf: document.getElementById('btnPrintPreviewPdf'),
         pdfPrintSheet: document.getElementById('pdfPrintSheet'),
         previewCanvasArea: document.getElementById('previewCanvasArea'),
@@ -6167,16 +6114,6 @@ let bgSyncQueue = Promise.resolve();
         }
       }
 
-      function syncPrintColorUI() {
-        const isColor = state.printColorMode !== 'gray';
-        els.lblPrintColor.classList.toggle('active', isColor);
-        els.lblPrintGray.classList.toggle('active', !isColor);
-        const colorRadio = els.lblPrintColor.querySelector('input[type="radio"]');
-        const grayRadio = els.lblPrintGray.querySelector('input[type="radio"]');
-        if (colorRadio) colorRadio.checked = isColor;
-        if (grayRadio) grayRadio.checked = !isColor;
-      }
-
       function schedulePreviewUpdate() {
         syncPreviewSlidersUI();
         syncStampUI();
@@ -6196,19 +6133,15 @@ let bgSyncQueue = Promise.resolve();
 
           const pdfDoc = await loadPdfDocumentSafe(signedBytes);
           els.pdfPrintSheet.innerHTML = '';
-          const isGray = state.printColorMode === 'gray';
-          els.pdfPrintSheet.classList.toggle('pdf-print-sheet-gray', isGray);
 
-          let firstPageMmW = 210;
-          let firstPageMmH = 297;
+          let isLandscape = false;
           const imgPromises = [];
 
           for (let p = 1; p <= pdfDoc.numPages; p++) {
             const page = await pdfDoc.getPage(p);
             const baseVp = page.getViewport({ scale: 1.0 });
             if (p === 1) {
-              firstPageMmW = Number((baseVp.width * 25.4 / 72).toFixed(1));
-              firstPageMmH = Number((baseVp.height * 25.4 / 72).toFixed(1));
+              isLandscape = baseVp.width > baseVp.height;
             }
 
             const renderScale = 2.6;
@@ -6237,7 +6170,7 @@ let bgSyncQueue = Promise.resolve();
             dynStyle.id = 'dynamicPrintPageStyle';
             document.head.appendChild(dynStyle);
           }
-          dynStyle.textContent = `@page { size: ${firstPageMmW}mm ${firstPageMmH}mm; margin: 0; }`;
+          dynStyle.textContent = `@page { size: A4 ${isLandscape ? 'landscape' : 'portrait'}; margin: 0; }`;
 
           await Promise.all(imgPromises);
 
@@ -6545,7 +6478,6 @@ let bgSyncQueue = Promise.resolve();
       els.btnOpenPreview.addEventListener('click', () => {
         syncPreviewSlidersUI();
         syncStampUI();
-        syncPrintColorUI();
         els.btnUploadDrivePdf.classList.toggle('hidden', state.mode !== 'cloud');
         els.btnSavePreviewOpts.classList.toggle('hidden', state.mode !== 'cloud');
         els.previewModal.classList.remove('hidden');
@@ -6630,14 +6562,6 @@ let bgSyncQueue = Promise.resolve();
         persistStampOpts(state.stamp);
         schedulePreviewUpdate();
         showToast('도장 위치와 크기가 기본값으로 초기화되었습니다.', 'info');
-      });
-
-      // 인쇄 컬러/흑백 옵션 토글 (컬러 기본 선택)
-      document.querySelectorAll('input[name="printColorMode"]').forEach((radio) => {
-        radio.addEventListener('change', (e) => {
-          state.printColorMode = e.target.value === 'gray' ? 'gray' : 'color';
-          syncPrintColorUI();
-        });
       });
 
       // 미리보기 창에서 바로 인쇄

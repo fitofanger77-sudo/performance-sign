@@ -2758,6 +2758,7 @@
         '    if (action === "saveConfig") return handleSaveConfig(req.config || {}, req.password);',
         '    if (action === "savePdfOpts") return handleSavePdfOpts(req.pdfOpts || {});',
         '    if (action === "saveUiPrefs") return handleSaveUiPrefs(req.uiPrefs || {});',
+        '    if (action === "saveStamp") return handleSaveStamp(req.stamp || null);',
         '    if (action === "sendTestEmail") return handleSendTestEmail(req.email);',
         '    if (action === "createSubfolder") return handleCreateSubfolder(req.name);',
         '    if (action === "listFolders" || action === "verify_and_list_folders") return handleListFolders();',
@@ -2862,7 +2863,8 @@
         '      notifyEmail: cfg.notifyEmail || "",',
         '      publicAppUrl: cfg.publicAppUrl || "",',
         '      pdfOpts: cfg.pdfOpts || null,',
-        '      uiPrefs: cfg.uiPrefs || null',
+        '      uiPrefs: cfg.uiPrefs || null,',
+        '      stamp: loadStampConfigFromDrive(root)',
         '    }',
         '  });',
         '}',
@@ -2931,6 +2933,57 @@
         '  };',
         '  persistConfig(cfg);',
         '  return jsonRes({ ok: true, uiPrefs: cfg.uiPrefs });',
+        '}',
+        '',
+        'const STAMP_CONFIG_FILENAME = "_교사도장설정.json";',
+        '',
+        'function loadStampConfigFromDrive(rootFolder) {',
+        '  try {',
+        '    const root = rootFolder || ensureRootFolder();',
+        '    const it = root.getFilesByName(STAMP_CONFIG_FILENAME);',
+        '    if (!it.hasNext()) return null;',
+        '    const text = it.next().getBlob().getDataAsString("UTF-8");',
+        '    if (!text) return null;',
+        '    const parsed = JSON.parse(text);',
+        '    return parsed && typeof parsed === "object" ? parsed : null;',
+        '  } catch (e) {',
+        '    return null;',
+        '  }',
+        '}',
+        '',
+        'function handleSaveStamp(stampInput) {',
+        '  const root = ensureRootFolder();',
+        '  const existingIt = root.getFilesByName(STAMP_CONFIG_FILENAME);',
+        '  const dataUrl = stampInput && typeof stampInput.dataUrl === "string" ? stampInput.dataUrl : "";',
+        '  if (!dataUrl || dataUrl.indexOf("data:image/") !== 0) {',
+        '    while (existingIt.hasNext()) { existingIt.next().setTrashed(true); }',
+        '    return jsonRes({ ok: true, stamp: null });',
+        '  }',
+        '  const ox = Number(stampInput.offsetX);',
+        '  const oy = Number(stampInput.offsetY);',
+        '  const sz = Number(stampInput.size);',
+        '  const pm = ["auto", "all", "first"].indexOf(stampInput.pageMode) >= 0 ? stampInput.pageMode : "auto";',
+        '  const clean = {',
+        '    enabled: stampInput.enabled !== false,',
+        '    dataUrl: dataUrl,',
+        '    fileName: String(stampInput.fileName || "").slice(0, 80),',
+        '    removeBg: stampInput.removeBg !== false,',
+        '    offsetX: isNaN(ox) ? 0 : Math.max(-150, Math.min(150, Math.round(ox))),',
+        '    offsetY: isNaN(oy) ? 0 : Math.max(-150, Math.min(150, Math.round(oy))),',
+        '    size: isNaN(sz) ? 28 : Math.max(16, Math.min(64, Math.round(sz))),',
+        '    pageMode: pm,',
+        '    targetName: String(stampInput.targetName || "").trim().slice(0, 20),',
+        '    forceInPos: Boolean(stampInput.forceInPos)',
+        '  };',
+        '  const jsonStr = JSON.stringify(clean);',
+        '  if (existingIt.hasNext()) {',
+        '    const f = existingIt.next();',
+        '    f.setContent(jsonStr);',
+        '    while (existingIt.hasNext()) { existingIt.next().setTrashed(true); }',
+        '  } else {',
+        '    root.createFile(STAMP_CONFIG_FILENAME, jsonStr, MimeType.PLAIN_TEXT);',
+        '  }',
+        '  return jsonRes({ ok: true, stamp: clean });',
         '}',
         '',
         'function handleSendTestEmail(overrideEmail) {',
@@ -3547,6 +3600,35 @@
             localStorage.setItem(STAMP_STORAGE_KEY, JSON.stringify(clean));
           }
         } catch (_) {}
+      }
+
+      let stampCloudSyncTimer = null;
+      async function syncStampToCloud(immediate = false, notifyResult = false) {
+        if (state.mode !== 'cloud') return;
+        const doUpload = async () => {
+          try {
+            const payload = sanitizeStampOpts(state.stamp);
+            await callGasApi('saveStamp', { stamp: payload.dataUrl ? payload : null });
+            if (notifyResult) {
+              showToast(
+                payload.dataUrl
+                  ? '☁️ 도장 사진이 구글 드라이브에 저장되었습니다. PC·핸드폰 어디서나 자동 적용됩니다.'
+                  : '☁️ 구글 드라이브에 저장된 도장 사진을 삭제했습니다.',
+                'success'
+              );
+            }
+          } catch (_) {
+            if (notifyResult) {
+              showToast('이 기기에만 저장되었습니다. PC·핸드폰 동기화는 [설치 가이드]의 최신 Code.gs를 재배포해 주세요.', 'info');
+            }
+          }
+        };
+        clearTimeout(stampCloudSyncTimer);
+        if (immediate) {
+          await doUpload();
+        } else {
+          stampCloudSyncTimer = setTimeout(doUpload, 650);
+        }
       }
 
       function sanitizePdfOpts(raw) {
@@ -6672,7 +6754,11 @@ let bgSyncQueue = Promise.resolve();
           persistStampOpts(state.stamp);
           syncStampUI();
           schedulePreviewUpdate();
-          showToast(`도장 사진(${file.name})이 지정되었습니다. 앞으로 자동으로 찍힙니다.`, 'success');
+          if (state.mode === 'cloud') {
+            syncStampToCloud(true, true);
+          } else {
+            showToast(`도장 사진(${file.name})이 지정되었습니다. 앞으로 자동으로 찍힙니다.`, 'success');
+          }
         } catch (err) {
           showToast(`도장 불러오기 실패: ${err.message}`, 'error');
         }
@@ -6683,42 +6769,52 @@ let bgSyncQueue = Promise.resolve();
         persistStampOpts(state.stamp);
         syncStampUI();
         schedulePreviewUpdate();
-        showToast('저장된 도장 사진을 삭제했습니다.', 'info');
+        if (state.mode === 'cloud') {
+          syncStampToCloud(true, true);
+        } else {
+          showToast('저장된 도장 사진을 삭제했습니다.', 'info');
+        }
       });
 
       els.chkStampEnabled.addEventListener('change', (e) => {
         state.stamp.enabled = Boolean(e.target.checked);
         persistStampOpts(state.stamp);
+        syncStampToCloud(false, false);
         schedulePreviewUpdate();
       });
 
       els.chkStampRemoveBg.addEventListener('change', (e) => {
         state.stamp.removeBg = Boolean(e.target.checked);
         persistStampOpts(state.stamp);
+        syncStampToCloud(false, false);
         schedulePreviewUpdate();
       });
 
       els.sliderStampX.addEventListener('input', (e) => {
         state.stamp.offsetX = Number(e.target.value);
         persistStampOpts(state.stamp);
+        syncStampToCloud(false, false);
         schedulePreviewUpdate();
       });
 
       els.sliderStampY.addEventListener('input', (e) => {
         state.stamp.offsetY = Number(e.target.value);
         persistStampOpts(state.stamp);
+        syncStampToCloud(false, false);
         schedulePreviewUpdate();
       });
 
       els.sliderStampSize.addEventListener('input', (e) => {
         state.stamp.size = Number(e.target.value);
         persistStampOpts(state.stamp);
+        syncStampToCloud(false, false);
         schedulePreviewUpdate();
       });
 
       els.selectStampPages.addEventListener('change', (e) => {
         state.stamp.pageMode = e.target.value;
         persistStampOpts(state.stamp);
+        syncStampToCloud(false, false);
         schedulePreviewUpdate();
       });
 
@@ -6731,6 +6827,7 @@ let bgSyncQueue = Promise.resolve();
           state.stamp.targetName = val.slice('teacher:'.length);
         }
         persistStampOpts(state.stamp);
+        syncStampToCloud(false, false);
         schedulePreviewUpdate();
       });
 
@@ -6740,6 +6837,7 @@ let bgSyncQueue = Promise.resolve();
         state.stamp.size = DEFAULT_STAMP_OPTS.size;
         state.stamp.pageMode = 'auto';
         persistStampOpts(state.stamp);
+        syncStampToCloud(false, false);
         schedulePreviewUpdate();
         showToast('도장 위치와 크기가 기본값으로 초기화되었습니다.', 'info');
       });
@@ -6889,6 +6987,14 @@ let bgSyncQueue = Promise.resolve();
         if (cfg.uiPrefs && typeof cfg.uiPrefs === 'object') {
           state.uiPrefs = sanitizeUiPrefs(cfg.uiPrefs);
           applyUiPrefs();
+        }
+        if (cfg.stamp && typeof cfg.stamp === 'object' && cfg.stamp.dataUrl) {
+          state.stamp = sanitizeStampOpts(cfg.stamp);
+          persistStampOpts(state.stamp);
+          if (els.previewModal && !els.previewModal.classList.contains('hidden')) {
+            syncStampUI();
+            schedulePreviewUpdate();
+          }
         }
       }
 

@@ -2303,6 +2303,7 @@
               삭제
             </button>
             <span id="stampStatusText" class="stamp-status-text">도장 사진 미지정 (한 번 지정하면 자동 저장·날인)</span>
+            <select id="selectStampTarget" class="stamp-page-select hidden" title="공동 담당 교사 중 도장을 찍을 본인 이름 선택 (자동 기억)"></select>
           </div>
 
           <div class="preview-stamp-left">
@@ -3503,7 +3504,9 @@
         offsetX: 0,
         offsetY: 0,
         size: 28,
-        pageMode: 'auto'
+        pageMode: 'auto',
+        targetName: '',
+        forceInPos: false
       };
 
       function sanitizeStampOpts(raw) {
@@ -3520,7 +3523,9 @@
           offsetX: Number.isFinite(ox) ? Math.max(-150, Math.min(150, Math.round(ox))) : 0,
           offsetY: Number.isFinite(oy) ? Math.max(-150, Math.min(150, Math.round(oy))) : 0,
           size: Number.isFinite(sz) ? Math.max(16, Math.min(64, Math.round(sz))) : 28,
-          pageMode: pm
+          pageMode: pm,
+          targetName: typeof raw.targetName === 'string' ? raw.targetName.trim().slice(0, 20) : '',
+          forceInPos: Boolean(raw.forceInPos)
         };
       }
 
@@ -3738,6 +3743,7 @@
         btnPickStamp: document.getElementById('btnPickStamp'),
         btnClearStamp: document.getElementById('btnClearStamp'),
         stampStatusText: document.getElementById('stampStatusText'),
+        selectStampTarget: document.getElementById('selectStampTarget'),
         chkStampEnabled: document.getElementById('chkStampEnabled'),
         chkStampRemoveBg: document.getElementById('chkStampRemoveBg'),
         stampAdjustRow: document.getElementById('stampAdjustRow'),
@@ -4218,6 +4224,98 @@
         };
       }
 
+      /** 교과담당교사 줄에서 교사별 이름과 마지막 글자 좌표 추출 */
+      function extractTeachersFromLine(lineItems) {
+        if (!Array.isArray(lineItems) || lineItems.length === 0) return [];
+        const sorted = [...lineItems].sort((a, b) => a.x - b.x);
+
+        // 문자 단위 좌표 배열 생성 (토큰 간 간격이 있으면 공백 문자 삽입)
+        const charMap = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const it = sorted[i];
+          const text = String(it.str || '');
+          if (!text) continue;
+          if (i > 0) {
+            const prev = sorted[i - 1];
+            const gap = it.x - prev.xEnd;
+            if (gap > 2.2) {
+              charMap.push({ ch: ' ', xCenter: (prev.xEnd + it.x) / 2, yCenter: it.y + (it.height || 10) * 0.35 });
+            }
+          }
+          const len = text.length;
+          const charW = len > 0 ? (it.width || len * 6) / len : 6;
+          const yCenter = it.y + (it.height || 10) * 0.35;
+          for (let c = 0; c < len; c++) {
+            charMap.push({
+              ch: text[c],
+              xCenter: it.x + charW * (c + 0.5),
+              yCenter
+            });
+          }
+        }
+
+        const fullStr = charMap.map(o => o.ch).join('');
+        const labelMatch = fullStr.match(/(?:교과담당교사|담당교사|교과담당|담임교사)\s*[:：]?/);
+        let startIdx = labelMatch ? labelMatch.index + labelMatch[0].length : 0;
+
+        let endIdx = fullStr.length;
+        const tailMatch = fullStr.slice(startIdx).match(/\(\s*인\s*\)|인\s*\)|\d{4}\s*[.\-/]\s*\d{1,2}/);
+        if (tailMatch) {
+          endIdx = startIdx + tailMatch.index;
+        }
+
+        const sliceChars = charMap.slice(startIdx, endIdx);
+        const sliceStr = sliceChars.map(o => o.ch).join('');
+        if (!sliceStr.trim()) return [];
+
+        const teachers = [];
+        const pushTeacher = (rawName, lastCharObj) => {
+          const clean = rawName.replace(/[^가-힣]/g, '');
+          if (clean.length < 2 || clean.length > 5) return;
+          if (/^(교과|담당|교사|담임|확인|학년|학기|과목|주간|야간|강의실)$/.test(clean)) return;
+          if (!lastCharObj) return;
+          if (!teachers.some(t => t.name === clean)) {
+            teachers.push({
+              name: clean,
+              lastCharX: lastCharObj.xCenter,
+              lastCharY: lastCharObj.yCenter
+            });
+          }
+        };
+
+        // 1) 쉼표/슬래시/가운뎃점 등 명시적 구분자가 있는 경우 (예: "김철수, 홍길동" 또는 "김 철 수, 홍 길 동")
+        if (/[,/·;、|]/.test(sliceStr)) {
+          let segStart = 0;
+          for (let i = 0; i <= sliceStr.length; i++) {
+            if (i === sliceStr.length || /[,/·;、|]/.test(sliceStr[i])) {
+              const seg = sliceChars.slice(segStart, i);
+              const hangulChars = seg.filter(o => /[가-힣]/.test(o.ch));
+              if (hangulChars.length >= 2 && hangulChars.length <= 5) {
+                pushTeacher(hangulChars.map(o => o.ch).join(''), hangulChars[hangulChars.length - 1]);
+              }
+              segStart = i + 1;
+            }
+          }
+        } else {
+          // 2) 공백으로 나뉜 연속 한글 이름들 (예: "김철수 홍길동")
+          const wordRegex = /[가-힣]{2,5}/g;
+          let m;
+          while ((m = wordRegex.exec(sliceStr)) !== null) {
+            const lastIdx = m.index + m[0].length - 1;
+            pushTeacher(m[0], sliceChars[lastIdx]);
+          }
+          // 3) 1글자씩 띄어쓴 단일 이름 (예: "홍 길 동")
+          if (teachers.length === 0) {
+            const hangulChars = sliceChars.filter(o => /[가-힣]/.test(o.ch));
+            if (hangulChars.length >= 2 && hangulChars.length <= 5) {
+              pushTeacher(hangulChars.map(o => o.ch).join(''), hangulChars[hangulChars.length - 1]);
+            }
+          }
+        }
+
+        return teachers;
+      }
+
       /** PDF 페이지 내 '(인)' / '교과담당교사' 기반 교사 도장 자동 위치 탐지 */
       function detectStampAnchorOnPage(items, viewport, headerAnchorY) {
         const calcInTokenCenterX = (it) => {
@@ -4239,6 +4337,16 @@
           /교과담당교사|담당교사|교과담당|담임교사|확인/.test(compactText(it.str))
         );
 
+        // 교과담당교사 줄의 교사 이름 및 마지막 글자 좌표 추출
+        let detectedTeachers = [];
+        for (const tt of teacherTokens) {
+          const sameLine = items.filter(it => Math.abs(it.y - tt.y) <= 10 && it.x >= tt.x - 4);
+          const found = extractTeachersFromLine(sameLine);
+          if (found.length > detectedTeachers.length) {
+            detectedTeachers = found;
+          }
+        }
+
         // 1순위: 교과담당교사/담당교사 같은 줄에 있는 (인) 토큰
         for (const tt of teacherTokens) {
           const sameLineIn = inTokens
@@ -4251,6 +4359,7 @@
               y: target.y + (target.height || 10) * 0.35,
               detected: true,
               label: '교과담당 (인) 자동 감지',
+              teachers: detectedTeachers,
               pageWidth: viewport.width,
               pageHeight: viewport.height
             };
@@ -4270,6 +4379,7 @@
             y: target.y + (target.height || 10) * 0.35,
             detected: true,
             label: '(인) 위치 자동 감지',
+            teachers: detectedTeachers,
             pageWidth: viewport.width,
             pageHeight: viewport.height
           };
@@ -4287,6 +4397,7 @@
             y: rightMost.y + (rightMost.height || 10) * 0.35,
             detected: true,
             label: '담당교사 옆 자동 감지',
+            teachers: detectedTeachers,
             pageWidth: viewport.width,
             pageHeight: viewport.height
           };
@@ -4298,8 +4409,36 @@
           y: Math.max(40, viewport.height - 78),
           detected: false,
           label: '우측 상단 기본 위치',
+          teachers: detectedTeachers,
           pageWidth: viewport.width,
           pageHeight: viewport.height
+        };
+      }
+
+      /** 교사 1명 -> (인) 위치, 2명 이상 -> 선택(기억)된 본인 이름 마지막 글자 위치 반환 */
+      function resolveStampAnchorCoords(anchor, stampOpts, pageSize) {
+        const fallbackX = pageSize ? Math.max(40, pageSize.width - 68) : 520;
+        const fallbackY = pageSize ? Math.max(40, pageSize.height - 78) : 760;
+        if (!anchor) {
+          return { x: fallbackX, y: fallbackY, label: '우측 상단 기본 위치', mode: 'fallback' };
+        }
+        const teachers = Array.isArray(anchor.teachers) ? anchor.teachers : [];
+        if (teachers.length >= 2 && !(stampOpts && stampOpts.forceInPos)) {
+          const savedName = stampOpts && stampOpts.targetName ? stampOpts.targetName.trim() : '';
+          const matched = (savedName && teachers.find(t => t.name === savedName)) || teachers[0];
+          return {
+            x: matched.lastCharX,
+            y: matched.lastCharY,
+            label: `${matched.name} 끝자 자동 감지`,
+            mode: 'teacher-last-char',
+            teacherName: matched.name
+          };
+        }
+        return {
+          x: anchor.x,
+          y: anchor.y,
+          label: anchor.label || '(인) 위치 자동 감지',
+          mode: 'in-token'
         };
       }
 
@@ -5989,12 +6128,10 @@ let bgSyncQueue = Promise.resolve();
               const page = pages[pIdx];
               if (!page) continue;
               const pageSize = page.getSize();
-              const anchor = (state.stampAnchors && state.stampAnchors[pIdx]) || {
-                x: Math.max(40, pageSize.width - 68),
-                y: Math.max(40, pageSize.height - 78)
-              };
-              const drawX = anchor.x - drawW / 2 + stOffX;
-              const drawY = anchor.y - drawH / 2 + stOffY;
+              const anchor = state.stampAnchors && state.stampAnchors[pIdx];
+              const resolved = resolveStampAnchorCoords(anchor, state.stamp, pageSize);
+              const drawX = resolved.x - drawW / 2 + stOffX;
+              const drawY = resolved.y - drawH / 2 + stOffY;
               page.drawImage(stampImg, {
                 x: drawX,
                 y: drawY,
@@ -6096,9 +6233,39 @@ let bgSyncQueue = Promise.resolve();
           els.stampAdjustRow.classList.remove('hidden');
 
           const detectedAnchors = (state.stampAnchors || []).filter(a => a && a.detected);
+          const primaryAnchor = detectedAnchors[0] || (state.stampAnchors && state.stampAnchors[0]) || null;
+          const multiTeachers = (primaryAnchor && Array.isArray(primaryAnchor.teachers) && primaryAnchor.teachers.length >= 2)
+            ? primaryAnchor.teachers
+            : [];
+
+          if (multiTeachers.length >= 2) {
+            els.selectStampTarget.innerHTML = '';
+            for (const t of multiTeachers) {
+              const opt = document.createElement('option');
+              opt.value = `teacher:${t.name}`;
+              opt.textContent = `👤 ${t.name} (이름 끝자)`;
+              els.selectStampTarget.appendChild(opt);
+            }
+            const optIn = document.createElement('option');
+            optIn.value = '__in__';
+            optIn.textContent = '(인) 위치에 찍기';
+            els.selectStampTarget.appendChild(optIn);
+
+            if (st.forceInPos) {
+              els.selectStampTarget.value = '__in__';
+            } else {
+              const matched = multiTeachers.find(t => t.name === st.targetName) || multiTeachers[0];
+              els.selectStampTarget.value = `teacher:${matched.name}`;
+            }
+            els.selectStampTarget.classList.remove('hidden');
+          } else {
+            els.selectStampTarget.classList.add('hidden');
+          }
+
+          const resolved = resolveStampAnchorCoords(primaryAnchor, st, null);
           const detectNote = detectedAnchors.length > 0
-            ? `${detectedAnchors[0].label} (${detectedAnchors.length}쪽)`
-            : '우측 상단 기본 위치';
+            ? `${resolved.label} (${detectedAnchors.length}쪽)`
+            : resolved.label;
           const nameLabel = st.fileName ? `${st.fileName} · ` : '';
           els.stampStatusText.textContent = st.enabled
             ? `${nameLabel}${detectNote}`
@@ -6110,6 +6277,7 @@ let bgSyncQueue = Promise.resolve();
           els.btnPickStamp.textContent = '🖼️ 도장 사진 지정';
           els.btnClearStamp.classList.add('hidden');
           els.stampAdjustRow.classList.add('hidden');
+          els.selectStampTarget.classList.add('hidden');
           els.stampStatusText.textContent = '도장 사진 미지정 (한 번 지정하면 자동 저장·날인)';
         }
       }
@@ -6550,6 +6718,18 @@ let bgSyncQueue = Promise.resolve();
 
       els.selectStampPages.addEventListener('change', (e) => {
         state.stamp.pageMode = e.target.value;
+        persistStampOpts(state.stamp);
+        schedulePreviewUpdate();
+      });
+
+      els.selectStampTarget.addEventListener('change', (e) => {
+        const val = String(e.target.value || '');
+        if (val === '__in__') {
+          state.stamp.forceInPos = true;
+        } else if (val.startsWith('teacher:')) {
+          state.stamp.forceInPos = false;
+          state.stamp.targetName = val.slice('teacher:'.length);
+        }
         persistStampOpts(state.stamp);
         schedulePreviewUpdate();
       });
